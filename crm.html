@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webinator Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFEAE0;
+    --paper-raised:#F7F3E9;
+    --ink:#1F2A24;
+    --ink-soft:#4B5750;
+    --green:#2F5233;
+    --green-deep:#20391F;
+    --gold:#B08D3C;
+    --gold-soft:#DDC98A;
+    --rule:#C9C0AC;
+    --rule-soft:#DCD5C4;
+    --brick:#9C4A3C;
+    --paper-shadow: rgba(31,42,36,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    line-height:1.6;
+    min-height:100vh;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    margin:0;
+    color:var(--green-deep);
+  }
+  a{color:inherit;}
+  button{
+    font-family:'IBM Plex Mono', monospace;
+    cursor:pointer;
+  }
+  ::selection{background:var(--gold-soft);}
+
+  /* ---- Layout shell ---- */
+  .shell{
+    display:flex;
+    min-height:100vh;
+  }
+  .sidebar{
+    width:220px;
+    flex-shrink:0;
+    background:var(--green-deep);
+    color:var(--paper-raised);
+    padding:28px 20px;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    font-family:'Fraunces', serif;
+    font-size:20px;
+    font-weight:700;
+    color:var(--paper-raised);
+    letter-spacing:0.02em;
+  }
+  .brand-sub{
+    font-size:11px;
+    color:var(--gold-soft);
+    margin-top:2px;
+    letter-spacing:0.04em;
+  }
+  .nav{
+    margin-top:40px;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 10px;
+    border-radius:3px;
+    font-size:13px;
+    color:#CFD8C9;
+    text-decoration:none;
+    border-left:3px solid transparent;
+  }
+  .nav-item:hover{ background:rgba(255,255,255,0.05); }
+  .nav-item.active{
+    color:var(--paper-raised);
+    border-left:3px solid var(--gold);
+    background:rgba(255,255,255,0.06);
+  }
+  .nav-num{
+    font-size:11px;
+    color:var(--gold-soft);
+    width:16px;
+  }
+  .sidebar-foot{
+    position:absolute;
+    bottom:26px;
+    left:20px;
+    right:20px;
+    font-size:11px;
+    color:#8FA091;
+    border-top:1px solid rgba(255,255,255,0.12);
+    padding-top:14px;
+  }
+  .sidebar-foot button{
+    background:none;
+    border:1px solid rgba(255,255,255,0.25);
+    color:#CFD8C9;
+    font-size:11px;
+    padding:6px 8px;
+    border-radius:3px;
+    width:100%;
+    margin-top:6px;
+  }
+  .sidebar-foot button:hover{ border-color:var(--gold-soft); color:var(--gold-soft); }
+
+  .main{
+    flex:1;
+    padding:40px 48px 80px;
+    max-width:920px;
+  }
+  .page{ display:none; }
+  .page.active{ display:block; }
+
+  .page-head{
+    margin-bottom:32px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--rule);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+  }
+  .page-head h1{ font-size:28px; }
+  .page-head .sub{ color:var(--ink-soft); font-size:12.5px; margin-top:4px; }
+  .today{ font-size:11px; color:var(--ink-soft); text-align:right; }
+
+  /* ---- Dashboard ---- */
+  .stat-row{
+    display:flex;
+    gap:0;
+    border:1px solid var(--rule);
+    background:var(--paper-raised);
+    margin-bottom:36px;
+  }
+  .stat{
+    flex:1;
+    padding:22px 24px;
+    border-right:1px solid var(--rule);
+  }
+  .stat:last-child{ border-right:none; }
+  .stat-label{ font-size:11px; color:var(--ink-soft); letter-spacing:0.02em; }
+  .stat-value{
+    font-family:'Fraunces', serif;
+    font-size:32px;
+    font-weight:600;
+    color:var(--green-deep);
+    margin-top:6px;
+  }
+  .stat-value.gold{ color:var(--gold); }
+
+  .section-title{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 12px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--rule-soft);
+  }
+
+  .activity-row{
+    display:flex;
+    gap:16px;
+    padding:10px 0;
+    border-bottom:1px solid var(--rule-soft);
+    font-size:13px;
+  }
+  .activity-date{ color:var(--ink-soft); width:80px; flex-shrink:0; }
+  .empty-note{
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:20px 0;
+    font-style:italic;
+  }
+
+  /* ---- Buttons ---- */
+  .btn{
+    display:inline-block;
+    background:var(--green-deep);
+    color:var(--paper-raised);
+    border:none;
+    padding:9px 16px;
+    font-size:12.5px;
+    border-radius:2px;
+    letter-spacing:0.01em;
+  }
+  .btn:hover{ background:var(--green); }
+  .btn.ghost{
+    background:transparent;
+    color:var(--green-deep);
+    border:1px solid var(--rule);
+  }
+  .btn.ghost:hover{ border-color:var(--green-deep); }
+  .btn.small{ padding:5px 10px; font-size:11.5px; }
+  .btn.danger{ color:var(--brick); border-color:var(--brick); background:transparent; border:1px solid var(--brick); }
+  .btn.danger:hover{ background:var(--brick); color:#fff; }
+
+  /* ---- Clients / CRM ---- */
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+    gap:12px;
+  }
+  .filter-tabs{ display:flex; gap:4px; flex-wrap:wrap; }
+  .filter-tab{
+    font-size:11.5px;
+    padding:5px 10px;
+    border:1px solid var(--rule);
+    background:var(--paper-raised);
+    color:var(--ink-soft);
+    border-radius:2px;
+  }
+  .filter-tab.active{ background:var(--green-deep); color:var(--paper-raised); border-color:var(--green-deep); }
+
+  .client-list{ border-top:1px solid var(--rule); }
+  .client-row{
+    border-bottom:1px solid var(--rule-soft);
+    padding:14px 4px;
+    cursor:pointer;
+  }
+  .client-row-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .client-name{ font-family:'Fraunces', serif; font-size:16px; font-weight:600; }
+  .client-biz{ font-size:12px; color:var(--ink-soft); margin-top:1px; }
+  .client-meta{ display:flex; align-items:center; gap:14px; }
+  .status-pill{
+    font-size:10.5px;
+    padding:3px 9px;
+    border-radius:20px;
+    letter-spacing:0.02em;
+    white-space:nowrap;
+  }
+  .status-lead{ background:#E4DFD0; color:var(--ink-soft); }
+  .status-contacted{ background:#DCE7DD; color:var(--green-deep); }
+  .status-interested{ background:#F0E3B8; color:#7A6320; }
+  .status-closed{ background:var(--green-deep); color:var(--paper-raised); }
+  .status-lost{ background:#EAD8D4; color:var(--brick); }
+
+  .client-detail{
+    display:none;
+    padding:16px 4px 20px;
+    border-bottom:1px solid var(--rule-soft);
+    background:var(--paper-raised);
+    margin:-1px 0 0;
+  }
+  .client-detail.open{ display:block; }
+  .detail-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px 24px;
+    margin-bottom:16px;
+    font-size:12.5px;
+  }
+  .detail-grid label{ display:block; color:var(--ink-soft); font-size:10.5px; margin-bottom:3px; }
+  .detail-grid input, .detail-grid select{
+    width:100%;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    padding:6px 8px;
+    border:1px solid var(--rule);
+    background:#fff;
+    color:var(--ink);
+    border-radius:2px;
+  }
+  .notes-log{ margin-top:10px; }
+  .note-entry{
+    padding:8px 0;
+    border-bottom:1px solid var(--rule-soft);
+    font-size:12.5px;
+  }
+  .note-entry .note-date{ color:var(--ink-soft); font-size:10.5px; margin-bottom:2px; }
+  .note-add{ display:flex; gap:8px; margin-top:10px; }
+  .note-add textarea{
+    flex:1;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    padding:8px;
+    border:1px solid var(--rule);
+    border-radius:2px;
+    resize:vertical;
+    min-height:40px;
+  }
+  .detail-actions{ margin-top:14px; display:flex; gap:8px; justify-content:flex-end; }
+
+  /* ---- Add client form ---- */
+  .modal-bg{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(31,42,36,0.45);
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+  }
+  .modal-bg.open{ display:flex; }
+  .modal{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    width:420px;
+    max-width:92vw;
+    padding:26px;
+    max-height:86vh;
+    overflow-y:auto;
+  }
+  .modal h3{ font-size:19px; margin-bottom:16px; }
+  .field{ margin-bottom:12px; }
+  .field label{ display:block; font-size:11px; color:var(--ink-soft); margin-bottom:4px; }
+  .field input, .field select{
+    width:100%;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    padding:8px 9px;
+    border:1px solid var(--rule);
+    border-radius:2px;
+    background:#fff;
+  }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+
+  /* ---- Scripts page ---- */
+  .script-tabs{ display:flex; gap:6px; margin-bottom:20px; }
+  .script-tab{
+    padding:8px 14px;
+    font-size:12px;
+    border:1px solid var(--rule);
+    background:var(--paper-raised);
+    color:var(--ink-soft);
+  }
+  .script-tab.active{ background:var(--green-deep); color:var(--paper-raised); border-color:var(--green-deep); }
+  .script-card{
+    display:none;
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    padding:24px 26px;
+  }
+  .script-card.active{ display:block; }
+  .script-block{ margin-bottom:20px; }
+  .script-block h4{
+    font-family:'Fraunces', serif;
+    font-size:14px;
+    color:var(--green);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .script-block p{ margin:0; font-size:13px; }
+  .copy-btn{
+    float:right;
+    font-size:10.5px;
+    background:none;
+    border:1px solid var(--rule);
+    padding:3px 8px;
+    color:var(--ink-soft);
+    border-radius:2px;
+  }
+  .copy-btn:hover{ border-color:var(--green); color:var(--green); }
+
+  /* ---- Commission page ---- */
+  .comm-table{ width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;}
+  .comm-table th{
+    text-align:left;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    padding:8px 10px;
+    border-bottom:1px solid var(--rule);
+    font-weight:500;
+  }
+  .comm-table td{
+    padding:10px;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  .comm-table tr:hover td{ background:rgba(176,141,60,0.06); }
+  .align-right{ text-align:right; }
+  .settings-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:24px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .settings-row input{
+    width:70px;
+    font-family:'IBM Plex Mono', monospace;
+    padding:5px 7px;
+    border:1px solid var(--rule);
+    border-radius:2px;
+  }
+
+  @media (max-width:760px){
+    .shell{ flex-direction:column; }
+    .sidebar{ width:100%; height:auto; position:relative; padding:20px; }
+    .sidebar-foot{ position:relative; margin-top:20px; bottom:auto; left:auto; }
+    .nav{ flex-direction:row; flex-wrap:wrap; margin-top:20px; }
+    .main{ padding:28px 20px 60px; }
+    .detail-grid{ grid-template-columns:1fr; }
+    .stat-row{ flex-direction:column; }
+    .stat{ border-right:none; border-bottom:1px solid var(--rule); }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="sidebar">
+    <div class="brand">Webinator</div>
+    <div class="brand-sub">OPS &amp; CRM</div>
+    <nav class="nav">
+      <a class="nav-item active" data-page="dashboard"><span class="nav-num">01</span> Dashboard</a>
+      <a class="nav-item" data-page="clients"><span class="nav-num">02</span> Clients</a>
+      <a class="nav-item" data-page="commission"><span class="nav-num">03</span> Commission</a>
+      <a class="nav-item" data-page="scripts"><span class="nav-num">04</span> Scripts</a>
+      <a class="nav-item" data-page="pricing"><span class="nav-num">05</span> Pricing</a>
+    </nav>
+    <div class="sidebar-foot">
+      Local data only — back up often.
+      <button id="exportBtn">Export backup (.json)</button>
+      <button id="importBtn">Import backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;">
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <div class="sub">Where things stand right now.</div>
+        </div>
+        <div class="today" id="todayDate"></div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-label">TOTAL COMMISSION EARNED</div>
+          <div class="stat-value gold" id="statTotalComm">$0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">THIS MONTH</div>
+          <div class="stat-value" id="statMonthComm">$0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">CLIENTS WON</div>
+          <div class="stat-value" id="statWon">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ACTIVE LEADS</div>
+          <div class="stat-value" id="statActive">0</div>
+        </div>
+      </div>
+
+      <div class="section-title">Recent activity</div>
+      <div id="recentActivity"></div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="page" id="page-clients">
+      <div class="page-head">
+        <div>
+          <h1>Clients</h1>
+          <div class="sub">Every business you've outreached, in one list.</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-tabs" id="filterTabs">
+          <div class="filter-tab active" data-status="all">All</div>
+          <div class="filter-tab" data-status="Lead">Lead</div>
+          <div class="filter-tab" data-status="Contacted">Contacted</div>
+          <div class="filter-tab" data-status="Interested">Interested</div>
+          <div class="filter-tab" data-status="Closed">Closed</div>
+          <div class="filter-tab" data-status="Not Interested">Not Interested</div>
+        </div>
+        <button class="btn" id="addClientBtn">+ Add client</button>
+      </div>
+
+      <div class="client-list" id="clientList"></div>
+    </div>
+
+    <!-- COMMISSION -->
+    <div class="page" id="page-commission">
+      <div class="page-head">
+        <div>
+          <h1>Commission</h1>
+          <div class="sub">Every closed deal and what it paid out.</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        Default commission rate:
+        <input type="number" id="defaultRateInput" min="0" max="100" step="0.5"> %
+        <button class="btn ghost small" id="saveRateBtn">Save</button>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-label">ALL-TIME EARNED</div>
+          <div class="stat-value gold" id="commTotalAll">$0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">THIS MONTH</div>
+          <div class="stat-value" id="commTotalMonth">$0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">DEALS CLOSED</div>
+          <div class="stat-value" id="commDealsCount">0</div>
+        </div>
+      </div>
+
+      <div class="section-title">Ledger</div>
+      <table class="comm-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Client</th>
+            <th class="align-right">Deal value</th>
+            <th class="align-right">Rate</th>
+            <th class="align-right">Commission</th>
+          </tr>
+        </thead>
+        <tbody id="commTableBody"></tbody>
+      </table>
+      <div class="empty-note" id="commEmptyNote" style="display:none;">No closed deals yet — mark a client "Closed" with a deal value to see it here.</div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <div class="page" id="page-scripts">
+      <div class="page-head">
+        <div>
+          <h1>Scripts</h1>
+          <div class="sub">What to say, so you never have to wing it.</div>
+        </div>
+      </div>
+
+      <div class="script-tabs">
+        <div class="script-tab active" data-script="email">Email</div>
+        <div class="script-tab" data-script="phone">Phone</div>
+        <div class="script-tab" data-script="dm">FB / IG DM</div>
+      </div>
+
+      <div class="script-card active" id="script-email">
+        <div class="script-block">
+          <button class="copy-btn" data-copy="copy-email-1">Copy</button>
+          <h4>Subject line</h4>
+          <p id="copy-email-1">I built you a website (no strings attached)</p>
+        </div>
+        <div class="script-block">
+          <button class="copy-btn" data-copy="copy-email-2">Copy</button>
+          <h4>Body</h4>
+          <p id="copy-email-2">Hi [Name],
+
+I'm Casey, I run a local web design studio called Webinator. I came across [Business Name] and went ahead and built you a fully functioning website — just to show what's possible.
+
+You can check it out here, no strings attached: [LINK]
+
+A good website can really make a difference for a business like yours, and I'd love to hop on a quick call to walk through it if you're interested.
+
+Let me know what you think!
+
+Casey
+Webinator</p>
+        </div>
+      </div>
+
+      <div class="script-card" id="script-phone">
+        <div class="script-block">
+          <h4>Opener</h4>
+          <p>"Hi, is this [Name]? Hey, this is Casey — I do web design for local businesses here in the Brookfield area. Do you have 30 seconds?"</p>
+        </div>
+        <div class="script-block">
+          <h4>Hook</h4>
+          <p>"So I actually went ahead and built a fully functioning website for [Business Name] — live, working, ready to go. No obligation, no cost to look at it. I do this for a few local businesses I think I can really help."</p>
+        </div>
+        <div class="script-block">
+          <h4>Value / why</h4>
+          <p>"A lot of business owners don't realize how much a good website affects trust and getting new customers — especially now that people check online before calling anyone. I saw [Business Name] and thought you'd be a great fit, so I just built it and figured I'd show you rather than just talk about it."</p>
+        </div>
+        <div class="script-block">
+          <h4>The ask</h4>
+          <p>"Would you be open to hopping on a quick 10-15 minute call sometime this week? I can walk you through the actual site and you can tell me if it's something you want to move forward with — zero pressure either way."</p>
+        </div>
+        <div class="script-block">
+          <h4>If they say yes</h4>
+          <p>"Great — what's usually a good time for you, morning or afternoon?" (lock in a day/time)</p>
+        </div>
+        <div class="script-block">
+          <h4>If they hesitate / "send me info"</h4>
+          <p>"Totally fair — I'll shoot you an email with the link right now so you can click around it yourself. What's the best email for you?"</p>
+        </div>
+        <div class="script-block">
+          <h4>If they're not interested</h4>
+          <p>"No problem at all — I'll leave you the link in case you ever want to check it out. Have a good one!"</p>
+        </div>
+        <div class="script-block">
+          <h4>Voicemail version</h4>
+          <p>"Hey [Name], this is Casey — I build websites for local businesses, and I actually already built a fully working one for [Business Name]. No strings attached, just wanted to share it. I'll follow up with an email so you can check it out whenever. Talk soon!"</p>
+        </div>
+      </div>
+
+      <div class="script-card" id="script-dm">
+        <div class="script-block">
+          <button class="copy-btn" data-copy="copy-dm-1">Copy</button>
+          <h4>Opening DM</h4>
+          <p id="copy-dm-1">Hey [Name]! I'm Casey, I run a local web design studio (Webinator) here in the area. I actually went ahead and built [Business Name] a fully working website, just to show what it could look like — no strings attached, no cost to check it out.
+
+Here's the link: [LINK]
+
+Would love to hear what you think, and happy to hop on a quick call if you want to chat about it!</p>
+        </div>
+        <div class="script-block">
+          <button class="copy-btn" data-copy="copy-dm-2">Copy</button>
+          <h4>If they reply positively</h4>
+          <p id="copy-dm-2">Awesome, glad you liked it! Would you have 10-15 min this week for a quick call? I can walk you through everything and answer any questions — no pressure either way, just want to show you what's possible.</p>
+        </div>
+        <div class="script-block">
+          <button class="copy-btn" data-copy="copy-dm-3">Copy</button>
+          <h4>If they ask "what's the catch?"</h4>
+          <p id="copy-dm-3">Ha, fair question! No catch — I build these sites upfront on spec because I'd rather show you the finished product than just pitch you on an idea. If you like it and want to move forward, we can talk pricing. If not, no worries at all, it's yours to look at either way.</p>
+        </div>
+        <div class="script-block">
+          <button class="copy-btn" data-copy="copy-dm-4">Copy</button>
+          <h4>Follow-up (no response after a few days)</h4>
+          <p id="copy-dm-4">Hey [Name], just following up in case this got buried! Still happy to walk you through the site whenever works for you — here's the link again: [LINK]</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING -->
+    <div class="page" id="page-pricing">
+      <div class="page-head">
+        <div>
+          <h1>Pricing</h1>
+          <div class="sub">What to quote, and how to talk about it.</div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-label">SETUP FEE (ONE-TIME)</div>
+          <div class="stat-value gold">$400</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">MONTHLY — BASE</div>
+          <div class="stat-value">$30<span style="font-size:15px;color:var(--ink-soft);">/mo</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">MONTHLY — TOP</div>
+          <div class="stat-value">$100<span style="font-size:15px;color:var(--ink-soft);">/mo</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">How the monthly price is set</div>
+      <div class="script-card active" style="margin-bottom:24px;">
+        <div class="script-block">
+          <h4>Base tier — $30/mo</h4>
+          <p>Standard hosting, light traffic, no database needs. This covers most small local businesses — a landing page, a service site, a simple portfolio.</p>
+        </div>
+        <div class="script-block">
+          <h4>What pushes it up toward $100/mo</h4>
+          <p>Higher storage needs (lots of photos/media), a database (bookings, inventory, customer accounts), or heavier traffic. Price the plan based on what the site actually needs — don't default to top tier unless the business needs it.</p>
+        </div>
+        <div class="script-block">
+          <h4>Over the top tier</h4>
+          <p>If a business's needs go beyond $100/mo (high traffic, heavy storage, custom features), don't quote a flat number — flag it and work out a custom deal with them directly based on actual usage.</p>
+        </div>
+      </div>
+
+      <div class="section-title">How to pitch it on the call</div>
+      <div class="script-card active">
+        <div class="script-block">
+          <button class="copy-btn" data-copy="copy-pricing-1">Copy</button>
+          <h4>Framing the price</h4>
+          <p id="copy-pricing-1">"So here's how it works — there's a one-time setup fee of $400 to get everything built and live the way you saw it, and then it's just $30 a month after that to keep it running. That covers hosting, and if you ever need more down the road — more storage, a booking system, that kind of thing — we can talk about bumping the plan up from there."</p>
+        </div>
+        <div class="script-block">
+          <button class="copy-btn" data-copy="copy-pricing-2">Copy</button>
+          <h4>If they push back on price</h4>
+          <p id="copy-pricing-2">"Totally get it. Keep in mind the site's already built and working — you're not paying for someone to start from scratch, you already saw the finished product. The $30 a month is really just keeping the lights on. If budget's tight, we can also talk about starting smaller and scaling up as it earns you business."</p>
+        </div>
+        <div class="script-block">
+          <h4>The hook — why this closes deals</h4>
+          <p>They've already seen the finished site before price ever comes up. The pitch isn't "pay me to build something" — it's "here's what you're already getting, want to keep it live?" That's what makes $400 + $30/mo feel like an easy yes instead of a cold ask.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Add/Edit client modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Add client</h3>
+    <div class="field">
+      <label>Contact name</label>
+      <input type="text" id="f_name">
+    </div>
+    <div class="field">
+      <label>Business name</label>
+      <input type="text" id="f_business">
+    </div>
+    <div class="field">
+      <label>Phone or email</label>
+      <input type="text" id="f_contact">
+    </div>
+    <div class="field">
+      <label>Status</label>
+      <select id="f_status">
+        <option>Lead</option>
+        <option>Contacted</option>
+        <option>Interested</option>
+        <option>Closed</option>
+        <option>Not Interested</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Deal value ($) — fill in once closed</label>
+      <input type="number" id="f_dealvalue" min="0" step="1">
+    </div>
+    <div class="field">
+      <label>Commission rate (%)</label>
+      <input type="number" id="f_rate" min="0" max="100" step="0.5">
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost small" id="modalCancel">Cancel</button>
+      <button class="btn small" id="modalSave">Save client</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORE_KEY = 'webinator_ops_clients_v1';
+  var SETTINGS_KEY = 'webinator_ops_settings_v1';
+  var state = {
+    clients: [],
+    settings: { defaultRate: 25 },
+    editingId: null,
+    openDetailId: null,
+    filter: 'all'
+  };
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      state.clients = raw ? JSON.parse(raw) : [];
+    }catch(e){ state.clients = []; }
+    try{
+      var s = localStorage.getItem(SETTINGS_KEY);
+      state.settings = s ? JSON.parse(s) : { defaultRate: 25 };
+    }catch(e){ state.settings = { defaultRate: 25 }; }
+  }
+  function save(){
+    localStorage.setItem(STORE_KEY, JSON.stringify(state.clients));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+  }
+  function uid(){ return 'c_' + Date.now() + '_' + Math.floor(Math.random()*10000); }
+  function fmtMoney(n){
+    n = Number(n)||0;
+    return '$' + n.toLocaleString(undefined,{maximumFractionDigits:0});
+  }
+  function fmtDate(d){
+    var dt = new Date(d);
+    return (dt.getMonth()+1)+'/'+dt.getDate()+'/'+String(dt.getFullYear()).slice(2);
+  }
+  function isThisMonth(d){
+    var dt = new Date(d), now = new Date();
+    return dt.getMonth()===now.getMonth() && dt.getFullYear()===now.getFullYear();
+  }
+  function statusClass(status){
+    return {
+      'Lead':'status-lead','Contacted':'status-contacted','Interested':'status-interested',
+      'Closed':'status-closed','Not Interested':'status-lost'
+    }[status] || 'status-lead';
+  }
+
+  // ---------- Navigation ----------
+  document.querySelectorAll('.nav-item').forEach(function(item){
+    item.addEventListener('click', function(){
+      document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+      item.classList.add('active');
+      document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+      document.getElementById('page-'+item.dataset.page).classList.add('active');
+      if(item.dataset.page==='dashboard') renderDashboard();
+      if(item.dataset.page==='clients') renderClients();
+      if(item.dataset.page==='commission') renderCommission();
+    });
+  });
+
+  // ---------- Dashboard ----------
+  function renderDashboard(){
+    var totalComm=0, monthComm=0, won=0, active=0;
+    state.clients.forEach(function(c){
+      if(c.status==='Closed' && c.dealValue){
+        var comm = c.dealValue * (c.rate/100);
+        totalComm += comm;
+        won++;
+        if(c.closedDate && isThisMonth(c.closedDate)) monthComm += comm;
+      }
+      if(['Lead','Contacted','Interested'].indexOf(c.status)!==-1) active++;
+    });
+    document.getElementById('statTotalComm').textContent = fmtMoney(totalComm);
+    document.getElementById('statMonthComm').textContent = fmtMoney(monthComm);
+    document.getElementById('statWon').textContent = won;
+    document.getElementById('statActive').textContent = active;
+
+    // recent activity: latest notes across all clients
+    var allNotes = [];
+    state.clients.forEach(function(c){
+      (c.notes||[]).forEach(function(n){
+        allNotes.push({date:n.date, text:n.text, client:c.name||c.business});
+      });
+    });
+    allNotes.sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+    var box = document.getElementById('recentActivity');
+    box.innerHTML='';
+    if(allNotes.length===0){
+      box.innerHTML = '<div class="empty-note">No activity yet — add a client and log a note to get started.</div>';
+    } else {
+      allNotes.slice(0,8).forEach(function(n){
+        var row = document.createElement('div');
+        row.className='activity-row';
+        row.innerHTML = '<div class="activity-date">'+fmtDate(n.date)+'</div><div><strong>'+escapeHtml(n.client)+'</strong> — '+escapeHtml(n.text)+'</div>';
+        box.appendChild(row);
+      });
+    }
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  }
+
+  function escapeHtml(s){
+    return String(s||'').replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  // ---------- Clients ----------
+  document.querySelectorAll('.filter-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.filter-tab').forEach(function(t){ t.classList.remove('active'); });
+      tab.classList.add('active');
+      state.filter = tab.dataset.status;
+      renderClients();
+    });
+  });
+
+  function renderClients(){
+    var list = document.getElementById('clientList');
+    list.innerHTML='';
+    var filtered = state.clients.filter(function(c){
+      return state.filter==='all' || c.status===state.filter;
+    });
+    if(filtered.length===0){
+      list.innerHTML = '<div class="empty-note">No clients here yet. Click "+ Add client" to log your first one.</div>';
+      return;
+    }
+    filtered.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
+    filtered.forEach(function(c){
+      var row = document.createElement('div');
+      row.className='client-row';
+      row.innerHTML =
+        '<div class="client-row-top">'+
+          '<div><div class="client-name">'+escapeHtml(c.name||'(no name)')+'</div>'+
+          '<div class="client-biz">'+escapeHtml(c.business||'')+'</div></div>'+
+          '<div class="client-meta">'+
+            (c.dealValue ? '<span style="color:var(--gold);font-size:12px;">'+fmtMoney(c.dealValue)+'</span>' : '')+
+            '<span class="status-pill '+statusClass(c.status)+'">'+c.status+'</span>'+
+          '</div>'+
+        '</div>';
+      row.addEventListener('click', function(){ toggleDetail(c.id); });
+      list.appendChild(row);
+
+      var detail = document.createElement('div');
+      detail.className='client-detail'+(state.openDetailId===c.id?' open':'');
+      detail.id = 'detail-'+c.id;
+      detail.innerHTML = clientDetailHtml(c);
+      list.appendChild(detail);
+
+      if(state.openDetailId===c.id) wireDetail(c);
+    });
+  }
+
+  function toggleDetail(id){
+    state.openDetailId = state.openDetailId===id ? null : id;
+    renderClients();
+  }
+
+  function clientDetailHtml(c){
+    var notesHtml = (c.notes||[]).slice().reverse().map(function(n){
+      return '<div class="note-entry"><div class="note-date">'+fmtDate(n.date)+'</div>'+escapeHtml(n.text)+'</div>';
+    }).join('') || '<div class="empty-note">No notes yet.</div>';
+
+    return ''+
+      '<div class="detail-grid">'+
+        '<div><label>Contact</label>'+escapeHtml(c.contact||'—')+'</div>'+
+        '<div><label>Commission rate</label>'+(c.rate||state.settings.defaultRate)+'%</div>'+
+      '</div>'+
+      '<div class="section-title">Notes</div>'+
+      '<div class="notes-log">'+notesHtml+'</div>'+
+      '<div class="note-add">'+
+        '<textarea placeholder="Log a call, email, or update..." id="noteInput-'+c.id+'"></textarea>'+
+        '<button class="btn small" id="noteAdd-'+c.id+'">Add</button>'+
+      '</div>'+
+      '<div class="detail-actions">'+
+        '<button class="btn danger small" id="delBtn-'+c.id+'">Delete</button>'+
+        '<button class="btn ghost small" id="editBtn-'+c.id+'">Edit details</button>'+
+      '</div>';
+  }
+
+  function wireDetail(c){
+    var addBtn = document.getElementById('noteAdd-'+c.id);
+    if(addBtn){
+      addBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        var input = document.getElementById('noteInput-'+c.id);
+        var text = input.value.trim();
+        if(!text) return;
+        c.notes = c.notes || [];
+        c.notes.push({date: new Date().toISOString(), text: text});
+        c.updatedAt = Date.now();
+        save();
+        renderClients();
+        renderDashboard();
+      });
+    }
+    var delBtn = document.getElementById('delBtn-'+c.id);
+    if(delBtn){
+      delBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        if(confirm('Delete '+(c.name||c.business)+'? This can\'t be undone.')){
+          state.clients = state.clients.filter(function(x){ return x.id!==c.id; });
+          state.openDetailId = null;
+          save();
+          renderClients();
+          renderDashboard();
+        }
+      });
+    }
+    var editBtn = document.getElementById('editBtn-'+c.id);
+    if(editBtn){
+      editBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        openModal(c);
+      });
+    }
+    var detailEl = document.getElementById('detail-'+c.id);
+    if(detailEl){
+      detailEl.addEventListener('click', function(e){ e.stopPropagation(); });
+    }
+  }
+
+  // ---------- Add / edit modal ----------
+  var modalBg = document.getElementById('modalBg');
+  document.getElementById('addClientBtn').addEventListener('click', function(){ openModal(null); });
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  modalBg.addEventListener('click', function(e){ if(e.target===modalBg) closeModal(); });
+
+  function openModal(client){
+    state.editingId = client ? client.id : null;
+    document.getElementById('modalTitle').textContent = client ? 'Edit client' : 'Add client';
+    document.getElementById('f_name').value = client ? (client.name||'') : '';
+    document.getElementById('f_business').value = client ? (client.business||'') : '';
+    document.getElementById('f_contact').value = client ? (client.contact||'') : '';
+    document.getElementById('f_status').value = client ? client.status : 'Lead';
+    document.getElementById('f_dealvalue').value = client && client.dealValue ? client.dealValue : '';
+    document.getElementById('f_rate').value = client && client.rate ? client.rate : state.settings.defaultRate;
+    modalBg.classList.add('open');
+  }
+  function closeModal(){ modalBg.classList.remove('open'); }
+
+  document.getElementById('modalSave').addEventListener('click', function(){
+    var name = document.getElementById('f_name').value.trim();
+    var business = document.getElementById('f_business').value.trim();
+    if(!name && !business){ alert('Add at least a contact name or business name.'); return; }
+
+    var status = document.getElementById('f_status').value;
+    var dealValue = parseFloat(document.getElementById('f_dealvalue').value) || 0;
+    var rate = parseFloat(document.getElementById('f_rate').value) || state.settings.defaultRate;
+
+    if(state.editingId){
+      var c = state.clients.find(function(x){ return x.id===state.editingId; });
+      var wasClosed = c.status==='Closed';
+      c.name=name; c.business=business;
+      c.contact=document.getElementById('f_contact').value.trim();
+      c.status=status; c.dealValue=dealValue; c.rate=rate;
+      c.updatedAt=Date.now();
+      if(status==='Closed' && !wasClosed) c.closedDate = new Date().toISOString();
+    } else {
+      state.clients.push({
+        id: uid(), name:name, business:business,
+        contact: document.getElementById('f_contact').value.trim(),
+        status:status, dealValue:dealValue, rate:rate,
+        notes:[], updatedAt:Date.now(),
+        closedDate: status==='Closed' ? new Date().toISOString() : null
+      });
+    }
+    save();
+    closeModal();
+    renderClients();
+    renderDashboard();
+    renderCommission();
+  });
+
+  // ---------- Commission ----------
+  function renderCommission(){
+    document.getElementById('defaultRateInput').value = state.settings.defaultRate;
+    var closed = state.clients.filter(function(c){ return c.status==='Closed' && c.dealValue; });
+    var totalAll=0, totalMonth=0;
+    var tbody = document.getElementById('commTableBody');
+    tbody.innerHTML='';
+    closed.sort(function(a,b){ return new Date(b.closedDate||0)-new Date(a.closedDate||0); });
+    closed.forEach(function(c){
+      var comm = c.dealValue * (c.rate/100);
+      totalAll += comm;
+      if(c.closedDate && isThisMonth(c.closedDate)) totalMonth += comm;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>'+fmtDate(c.closedDate||c.updatedAt)+'</td>'+
+        '<td>'+escapeHtml(c.name||c.business)+'</td>'+
+        '<td class="align-right">'+fmtMoney(c.dealValue)+'</td>'+
+        '<td class="align-right">'+c.rate+'%</td>'+
+        '<td class="align-right" style="color:var(--gold);">'+fmtMoney(comm)+'</td>';
+      tbody.appendChild(tr);
+    });
+    document.getElementById('commTotalAll').textContent = fmtMoney(totalAll);
+    document.getElementById('commTotalMonth').textContent = fmtMoney(totalMonth);
+    document.getElementById('commDealsCount').textContent = closed.length;
+    document.getElementById('commEmptyNote').style.display = closed.length===0 ? 'block' : 'none';
+  }
+
+  document.getElementById('saveRateBtn').addEventListener('click', function(){
+    var v = parseFloat(document.getElementById('defaultRateInput').value);
+    if(!isNaN(v)){ state.settings.defaultRate = v; save(); alert('Default commission rate saved.'); }
+  });
+
+  // ---------- Scripts tabs ----------
+  document.querySelectorAll('.script-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.script-tab').forEach(function(t){ t.classList.remove('active'); });
+      document.querySelectorAll('.script-card').forEach(function(c){ c.classList.remove('active'); });
+      tab.classList.add('active');
+      document.getElementById('script-'+tab.dataset.script).classList.add('active');
+    });
+  });
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = document.getElementById(btn.dataset.copy).textContent;
+      navigator.clipboard.writeText(text).then(function(){
+        var orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = orig; }, 1400);
+      });
+    });
+  });
+
+  // ---------- Backup export / import ----------
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var data = { clients: state.clients, settings: state.settings, exportedAt: new Date().toISOString() };
+    var blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'webinator-ops-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById('importBtn').addEventListener('click', function(){
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        var data = JSON.parse(evt.target.result);
+        if(!confirm('Import this backup? It will replace your current data.')) return;
+        state.clients = data.clients || [];
+        state.settings = data.settings || { defaultRate: 25 };
+        save();
+        renderDashboard(); renderClients(); renderCommission();
+        alert('Backup imported.');
+      }catch(err){
+        alert('Could not read that file — make sure it\'s a Webinator backup .json file.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // ---------- Init ----------
+  load();
+  renderDashboard();
+  renderClients();
+  renderCommission();
+})();
+</script>
+</body>
+</html>
