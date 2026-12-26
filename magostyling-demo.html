@@ -1070,64 +1070,7 @@ input,textarea,[contenteditable=true]{cursor:text}
   <div class="row"><button type="button" class="pri" id="edCopy">Copy my layout</button><button type="button" id="edDone">Done</button><span class="hint" id="edMsg"></span></div>
   <textarea id="edOut" readonly hidden aria-label="Layout text to paste in chat"></textarea>
 </div>
-<script>
-{
-const P=[['Photo','.hxman'],['MAGO\'S','.w1'],['STYLING CAVE','.w2',1],['Thin line','.hxrule'],['Both photo tiles','.hxtiles'],['Tile: Classic cuts','.hxtile:nth-of-type(1)'],['Tile: Beard work','.hxtile:nth-of-type(2)'],['Intro text','.hxintro'],['Booking button block','.hxact']];
-const els=P.map(([n,q])=>{const e=document.querySelector('.hx '+q);if(e)e.dataset.ed=n;return e;});
-const DEF_LS={1:.04,2:.02};
-const KEY='magos-hero-edit-v11';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
-let sel=0,texting=false;
-const $=id=>document.getElementById(id);
-const which=$('edWhich'),size=$('edSize'),pct=$('edPct'),ls=$('edLs'),lsV=$('edLsV'),lsRow=$('edLsRow'),tBtn=$('edText');
-which.innerHTML=P.map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('');
-function get(i){return st[i]||(st[i]={dx:0,dy:0,sc:1,z:''});}
-function textNodes(i){const e=els[i];if(!e)return[];return i===1?[...e.children]:[e];}
-function apply(i){const e=els[i];if(!e)return;const v=get(i);e.style.setProperty('--dx',v.dx+'px');e.style.setProperty('--dy',v.dy+'px');e.style.setProperty('--sc',v.sc);
-  if(v.z!=='')e.style.setProperty('--z',v.z);else e.style.removeProperty('--z');
-  if(v.ls!==undefined)e.style.setProperty('--ls',v.ls+'em');else e.style.removeProperty('--ls');
-  if(v.txt){textNodes(i).forEach((n,k)=>{if(v.txt[k]!==undefined&&!n.isContentEditable)n.textContent=v.txt[k];});}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
-function stopText(){if(!texting)return;texting=false;tBtn.setAttribute('aria-pressed','false');tBtn.textContent='Edit text';
-  els.forEach((e,i)=>{textNodes(i).forEach(n=>{if(n.isContentEditable){n.contentEditable='false';}});});}
-function pick(i){if(i!==sel)stopText();sel=i;els.forEach((e,k)=>e&&e.classList.toggle('ed-sel',k===i));which.value=i;const v=get(i);
-  size.value=Math.round(v.sc*100);pct.textContent=size.value+'%';
-  const isText=!!P[i][2];lsRow.style.display=isText?'':'none';tBtn.style.display=isText?'':'none';
-  if(isText){const cur=v.ls!==undefined?v.ls:DEF_LS[i];ls.value=Math.round(cur*100);lsV.textContent=cur.toFixed(2)+'em';}}
-els.forEach((e,i)=>{if(!e)return;apply(i);
-  e.addEventListener('pointerdown',ev=>{if(!document.body.classList.contains('ed-on'))return;
-    const inner=els.findIndex((x,k)=>k!==i&&x&&e.contains(x)&&x.contains(ev.target));if(inner>-1)return;
-    if(texting&&sel===i)return;
-    ev.preventDefault();ev.stopPropagation();pick(i);const v=get(i),sx=ev.clientX,sy=ev.clientY,ox=v.dx,oy=v.dy;e.setPointerCapture(ev.pointerId);
-    const mv=m=>{v.dx=Math.round(ox+m.clientX-sx);v.dy=Math.round(oy+m.clientY-sy);apply(i);};
-    const up=()=>{e.removeEventListener('pointermove',mv);e.removeEventListener('pointerup',up);save();};
-    e.addEventListener('pointermove',mv);e.addEventListener('pointerup',up);});
-  e.addEventListener('click',ev=>{if(document.body.classList.contains('ed-on')&&!texting){ev.preventDefault();ev.stopPropagation();}},true);
-  textNodes(i).forEach((n,k)=>n.addEventListener('input',()=>{const v=get(i);v.txt=textNodes(i).map(x=>x.textContent);save();}));
-});
-which.addEventListener('change',()=>pick(+which.value));
-size.addEventListener('input',()=>{const v=get(sel);v.sc=size.value/100;pct.textContent=size.value+'%';apply(sel);save();});
-ls.addEventListener('input',()=>{const v=get(sel);v.ls=ls.value/100;lsV.textContent=v.ls.toFixed(2)+'em';apply(sel);save();});
-tBtn.addEventListener('click',()=>{if(texting){stopText();return;}texting=true;tBtn.setAttribute('aria-pressed','true');tBtn.textContent='Stop editing text';
-  const ns=textNodes(sel);ns.forEach(n=>n.contentEditable='true');if(ns[0]){ns[0].focus();}});
-$('edFront').addEventListener('click',()=>{const v=get(sel);v.z=(parseInt(v.z)||parseInt(getComputedStyle(els[sel]).zIndex)||2)+1;apply(sel);save();});
-$('edBack').addEventListener('click',()=>{const v=get(sel);v.z=(parseInt(v.z)||parseInt(getComputedStyle(els[sel]).zIndex)||2)-1;apply(sel);save();});
-const ORIG=els.map((e,i)=>textNodes(i).map(n=>n.textContent));
-$('edResetOne').addEventListener('click',()=>{stopText();st[sel]={dx:0,dy:0,sc:1,z:''};textNodes(sel).forEach((n,k)=>n.textContent=ORIG[sel][k]);apply(sel);pick(sel);save();});
-$('edResetAll').addEventListener('click',()=>{stopText();st={};els.forEach((e,i)=>{textNodes(i).forEach((n,k)=>n.textContent=ORIG[i][k]);apply(i);});pick(sel);save();});
-const msg=$('edMsg'),out=$('edOut');
-$('edCopy').addEventListener('click',()=>{stopText();
-  const lines=P.map((p,i)=>{const v=get(i),bits=[];if(v.dx||v.dy)bits.push('move '+v.dx+'px right, '+v.dy+'px down');if(v.sc!==1)bits.push('size '+Math.round(v.sc*100)+'%');if(v.z!=='')bits.push('layer '+v.z);if(v.ls!==undefined)bits.push('letter spacing '+v.ls.toFixed(2)+'em');if(v.txt)bits.push('text "'+v.txt.join('')+'"');return bits.length?p[0]+': '+bits.join(', '):null;}).filter(Boolean);
-  const text='Hero layout v2 (screen '+innerWidth+'px wide, changes on top of the saved layout):\n'+(lines.length?lines.join('\n'):'No changes');
-  out.value=text;out.hidden=false;
-  navigator.clipboard.writeText(text).then(()=>{msg.textContent='Copied. Paste it in the chat.';}).catch(()=>{msg.textContent='Copy blocked here: select the text below and copy it.';out.select();});
-});
-$('edDone').addEventListener('click',()=>{stopText();document.body.classList.remove('ed-on');els.forEach(e=>e&&e.classList.remove('ed-sel'));});
-$('edMin').addEventListener('click',()=>{const p=$('edp');const small=p.dataset.small!=='1';p.dataset.small=small?'1':'0';[...p.children].forEach(c=>{if(c.id!=='edMin'&&!c.classList.contains('keep'))c.style.display=small?'none':'';});$('edMin').textContent=small?'Show panel':'Hide panel';if(!small)pick(sel);});
-const demo=document.querySelector('.demo');const tb=document.createElement('button');tb.type='button';tb.id='edToggle';tb.textContent='Edit hero';demo.appendChild(tb);
-tb.addEventListener('click',()=>{const on=document.body.classList.toggle('ed-on');if(on){pick(sel);$('top').scrollIntoView({behavior:'smooth'});}else stopText();});
-}
 
-</script>
 <a class="neko" id="neko" href="#ready" aria-label="Built by Nekolaunch. See the offer for Mago"><span class="neko-say">Psst… see the offer</span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkyIDc2IDIxNiAyMzAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CjxwYXRoIGQ9Ik0xNDYgMjE0IEMxMzAgMjM2IDEyNCAyNjIgMTIyIDMwMCBMMjc4IDMwMCBDMjc2IDI2MiAyNzAgMjM2IDI1NCAyMTQgWiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUEyMjM4IiBzdHJva2Utd2lkdGg9IjciLz4KPHBhdGggZD0iTTE1MCAyMjQgUTIwMCAyNTAgMjUwIDIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUEyMjM4IiBzdHJva2Utd2lkdGg9IjciLz4KPHBhdGggZD0iTTEyNiAxNzggQzEyNCAxNTAgMTI4IDExNiAxMzggODYgTDE3NyAxMTIgQzE5MiAxMDggMjA4IDEwOCAyMjMgMTEyIEwyNjIgODYgQzI3MiAxMTYgMjc2IDE1MCAyNzQgMTc4IEMyNzQgMjEyIDI0NCAyMzIgMjAwIDIzMiBDMTU2IDIzMiAxMjYgMjEyIDEyNiAxNzggWiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUEyMjM4IiBzdHJva2Utd2lkdGg9IjciLz4KPHBhdGggZD0iTTI3NCAxNzggQzI3NiAxNTAgMjcyIDExNiAyNjIgODYgTDIyMyAxMTIgQzIyMyAxNDIgMjQzIDE2NiAyNzQgMTc4IFoiIGZpbGw9IiNFOUE4NEMiIHN0cm9rZT0iIzFBMjIzOCIgc3Ryb2tlLXdpZHRoPSI3Ii8+CjxjaXJjbGUgY3g9IjE2OCIgY3k9IjE3MCIgcj0iMTMiIGZpbGw9IiMxQTIyMzgiLz48Y2lyY2xlIGN4PSIxNzEuNSIgY3k9IjE2NiIgcj0iNS44IiBmaWxsPSIjRkZGRkZGIi8+CjxwYXRoIGQ9Ik0yMTggMTc0IFEyMzIgMTU4IDI0NiAxNzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFBMjIzOCIgc3Ryb2tlLXdpZHRoPSI4Ii8+CjxwYXRoIGQ9Ik0xOTIgMTg0IEwyMDggMTg0IEwyMDAgMTkzIFoiIGZpbGw9IiMxQTIyMzgiIHN0cm9rZT0iIzFBMjIzOCIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxwYXRoIGQ9Ik0xODIgMTk3IFExOTEgMjA4IDIwMCAxOTcgUTIwOSAyMDggMjE4IDE5NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUEyMjM4IiBzdHJva2Utd2lkdGg9IjYiLz4KPHBhdGggZD0iTTExOCAxNzggTDk4IDE3MyBNMTE5IDE5NCBMMTAwIDE5NiBNMjgyIDE3OCBMMzAyIDE3MyBNMjgxIDE5NCBMMzAwIDE5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUEyMjM4IiBzdHJva2Utd2lkdGg9IjUiLz4KPC9zdmc+" alt="" width="84" height="89"></a>
 <script>
 {const n=document.getElementById('neko');if(n){let t;const show=()=>{n.classList.add('up');t=setTimeout(hide,3500);},hide=()=>{if(n.matches(':hover,:focus')){t=setTimeout(hide,1000);return;}n.classList.remove('up');t=setTimeout(show,5000);};
