@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>McKinley Park Student Portal</title>
+<meta name="claude:search" content="A demo student portal for a neighborhood music school. Teachers post assignments, write progress notes for parents and upload make-up lesson videos; students and parents check off assignments, log practice minutes, watch make-up lessons and follow skill progress. Green school colors with a teacher and student view switch, like a small learning management system. Opens on a demo login where you choose I'm a student or I'm a teacher and enter a username and password.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Libre+Franklin:wght@400;500;600;700&family=Exo+2:wght@600&display=swap">
+<style>
+/* VOICE everyday school tool, warm and clear for kids, parents and teachers
+   IDEA the student's lesson notebook: this week's practice, homework and the teacher's note home
+   PICTURE the weekly practice meter, seven day bars filling toward the goal
+   COLOUR white ground, ink, school green as the leading field, warm yellow for stars and alerts
+   TYPE Big Shoulders Display + Libre Franklin, Exo 2 for the school name
+   LAYOUT laptop: student header band with practice meter, then homework, make-up videos and parent notes in columns; teacher: roster left, workspace right; phone: one column */
+:root { color-scheme: light; --bg: #ffffff; --soft: #f2f7f1; --ink: #142019; --muted: #566259; --line: #dde6db; --green: #3d7a37; --brand: #7bb175; --mint: #e3f0e0; --sun: #f2b632; --sun-soft: #fdf1d3; --red: #b4432f; --display: "Big Shoulders Display", "Arial Narrow", sans-serif; --body: "Libre Franklin", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); overflow-x: clip; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.02; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+.demo-bar { background: var(--ink); color: #fff; font-size: 14px; }
+.demo-bar .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; padding-block: 9px; }
+.demo-tag { font-weight: 700; font-size: 12px; background: var(--sun); color: var(--ink); padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+.demo-bar button, .demo-bar a { background: none; border: 0; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; font-size: 14px; }
+
+header { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+.nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 42px; height: 42px; flex: none; }
+.brand b { font-family: "Exo 2", var(--body); font-weight: 600; font-size: 17px; line-height: 1.1; display: block; }
+.brand small { color: var(--muted); font-size: 13px; }
+.seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.seg button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 15px; cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--ink); background: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.sm { padding: 6px 12px; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid var(--line); background: var(--bg); padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 15px; cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--green); background: var(--mint); color: var(--green); }
+
+/* student view */
+.band { background: var(--green); color: #fff; }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: center; padding-block: 26px 30px; }
+.pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+.pick-row .chip { background: transparent; border-color: rgba(255,255,255,.45); color: #fff; }
+.pick-row .chip[aria-pressed="true"] { background: #fff; color: var(--green); border-color: #fff; }
+.hello h1 { font-size: clamp(44px, 6vw, 68px); }
+.hello p { font-size: 18px; opacity: .9; margin-top: 8px; }
+.meter { background: #fff; color: var(--ink); border-radius: 18px; padding: 20px; display: grid; gap: 14px; }
+.meter-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+.meter-num { font-family: var(--display); font-weight: 900; font-size: 48px; line-height: 1; color: var(--green); }
+.meter-num small { font-family: var(--body); font-weight: 600; font-size: 16px; color: var(--muted); }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px; }
+.day { display: grid; grid-template-rows: 1fr auto; gap: 4px; height: 100%; text-align: center; }
+.day .col { position: relative; background: var(--soft); border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; }
+.day .fill { width: 100%; background: var(--brand); border-radius: 8px 8px 0 0; transition: height .4s; }
+.day.today .fill { background: var(--green); }
+.day .v { position: absolute; top: 4px; left: 0; right: 0; font-size: 12px; font-weight: 700; color: var(--ink); }
+.day span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.day.today span { color: var(--green); }
+.goalbar { height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+.goalbar i { display: block; height: 100%; background: var(--sun); border-radius: 999px; transition: width .4s; }
+.log { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 860px) { .band .wrap { grid-template-columns: 1fr; } }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; padding-block: 30px 40px; align-items: start; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+.panel { border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; background: var(--bg); }
+.panel + .panel { margin-top: 24px; }
+.panel h2 { font-size: 32px; }
+.ph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.task { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border-radius: 12px; background: var(--soft); }
+.task input { width: 22px; height: 22px; accent-color: var(--green); margin-top: 2px; }
+.task.done { opacity: .62; }
+.task.done b { text-decoration: line-through; }
+.task b { display: block; font-size: 17px; }
+.due { font-size: 13px; font-weight: 600; color: var(--muted); }
+.due.soon { color: var(--red); }
+.videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.vcard { border: 0; padding: 0; background: none; text-align: left; cursor: pointer; display: grid; gap: 8px; }
+.thumb { aspect-ratio: 16 / 9; border-radius: 12px; background: linear-gradient(135deg, var(--green), #24502a); position: relative; overflow: hidden; display: grid; place-items: center; }
+.thumb::before { content: ""; position: absolute; inset: auto -10% -40% auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.08); }
+.play { width: 54px; height: 54px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.play::after { content: ""; border-left: 16px solid var(--green); border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
+.dur { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+.new { position: absolute; left: 8px; top: 8px; background: var(--sun); color: var(--ink); font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+.vcard b { font-size: 15px; line-height: 1.3; }
+.empty { padding: 16px; border-radius: 12px; background: var(--soft); color: var(--muted); font-size: 15px; }
+
+.note { border-left: 4px solid var(--brand); padding: 4px 0 4px 14px; display: grid; gap: 8px; }
+.note.latest { border-left-color: var(--sun); background: var(--sun-soft); border-radius: 0 12px 12px 0; padding: 14px 14px 14px 16px; }
+.note h3 { font-size: 22px; }
+.note dl { margin: 0; display: grid; gap: 6px; }
+.note dt { font-weight: 700; font-size: 14px; }
+.note dd { margin: 0; }
+.skills { display: grid; gap: 10px; }
+.skill { display: grid; grid-template-columns: minmax(7em, auto) minmax(0, 1fr) 3em; gap: 10px; align-items: center; font-size: 15px; }
+.skill .bar { height: 12px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+.skill .bar i { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+.skill b { text-align: right; font-variant-numeric: tabular-nums; }
+details summary { cursor: pointer; font-weight: 600; color: var(--green); }
+
+/* teacher view */
+.t-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 20px; padding-block: 26px 18px; }
+.t-top h1 { font-size: clamp(40px, 5vw, 56px); }
+.t-top label { font-weight: 600; font-size: 14px; display: grid; gap: 4px; }
+select, input[type="text"], input[type="date"], textarea { font-size: 16px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); width: 100%; }
+textarea { min-height: 70px; resize: vertical; }
+.t-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); gap: 24px; padding-bottom: 40px; align-items: start; }
+@media (max-width: 900px) { .t-grid { grid-template-columns: 1fr; } }
+.roster { display: grid; gap: 10px; }
+.srow { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; background: var(--bg); text-align: left; cursor: pointer; display: grid; gap: 8px; width: 100%; }
+.srow[aria-pressed="true"] { border-color: var(--green); background: var(--mint); }
+.srow-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.srow-top b { font-size: 18px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
+.pill.warn { background: #fbe4df; color: var(--red); }
+.pill.ok { background: var(--mint); color: var(--green); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: none; padding: 10px 12px; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--green); color: var(--green); }
+form { display: grid; gap: 14px; }
+.field { display: grid; gap: 5px; }
+.field label { font-weight: 600; font-size: 15px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+.range-row { display: grid; grid-template-columns: minmax(7em, auto) minmax(0, 1fr) 3em; gap: 10px; align-items: center; font-size: 15px; }
+input[type="range"] { accent-color: var(--green); width: 100%; }
+.drop { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; display: grid; gap: 6px; background: var(--soft); }
+.drop input { justify-self: center; max-width: 100%; }
+.mini { display: grid; gap: 8px; }
+.mini-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.mini-row:last-child { border-bottom: 0; }
+
+/* modal + toast */
+.modal { position: fixed; inset: 0; z-index: 30; background: rgba(10,20,14,.6); display: grid; place-items: center; padding: 16px; }
+.modal-box { background: var(--bg); border-radius: 16px; width: min(760px, 100%); padding: 16px; display: grid; gap: 12px; }
+.modal-box video { width: 100%; border-radius: 10px; background: #000; max-height: 70vh; }
+.sample-video { aspect-ratio: 16 / 9; border-radius: 10px; background: linear-gradient(135deg, var(--green), #24502a); color: #fff; display: grid; place-items: center; text-align: center; padding: 20px; font-size: 17px; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; z-index: 40; font-weight: 600; max-width: calc(100vw - 32px); }
+
+/* pitch */
+.pitch { background: var(--soft); border-top: 1px solid var(--line); }
+.pitch .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; padding-block: 40px; align-items: start; }
+@media (max-width: 860px) { .pitch .wrap { grid-template-columns: 1fr; } }
+.pitch h2 { font-size: clamp(36px, 5vw, 52px); }
+.pitch ol { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.price-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 14px; }
+.price { font-family: var(--display); font-weight: 900; font-size: 48px; line-height: 1; }
+.price small { font-family: var(--body); font-size: 16px; font-weight: 500; color: var(--muted); }
+.plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plan li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; }
+.plan li::before { content: ""; grid-row: span 2; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: var(--mint) no-repeat center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.5 2.5L10 3.5' fill='none' stroke='%233d7a37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.plan b { font-size: 16px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.plan em { font-style: normal; color: var(--green); white-space: nowrap; }
+.bundle { background: var(--sun-soft); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+.plan span { font-size: 14px; color: var(--muted); }
+.login { background: var(--green); min-height: 72vh; display: grid; place-items: center; padding: 40px 16px; }
+.login-card { background: var(--bg); border-radius: 20px; padding: 28px; width: min(440px, 100%); display: grid; gap: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.login-card h1 { font-size: 52px; }
+.seg.role { display: flex; width: 100%; }
+.seg.role button { flex: 1; padding: 10px 8px; }
+.who { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; flex-wrap: wrap; }
+footer { padding-block: 22px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 40 40">
+    <circle cx="20" cy="20" r="20" fill="#7bb175"/>
+    <circle cx="20" cy="20" r="16.4" fill="none" stroke="#fff" stroke-width="1.8"/>
+    <g stroke="#1a1a1a" stroke-width=".35" fill="#fff"><rect x="9.5" y="12.5" width="3" height="15"/><rect x="12.5" y="12.5" width="3" height="15"/><rect x="15.5" y="12.5" width="3" height="15"/><rect x="18.5" y="12.5" width="3" height="15"/><rect x="21.5" y="12.5" width="3" height="15"/><rect x="24.5" y="12.5" width="3" height="15"/><rect x="27.5" y="12.5" width="3" height="15"/></g>
+    <g fill="#111"><rect x="11.5" y="12.5" width="2" height="9"/><rect x="14.5" y="12.5" width="2" height="9"/><rect x="20.5" y="12.5" width="2" height="9"/><rect x="23.5" y="12.5" width="2" height="9"/><rect x="26.5" y="12.5" width="2" height="9"/></g>
+  </symbol>
+</svg>
+
+<div class="demo-bar">
+  <div class="wrap">
+    <p><span class="demo-tag">Demo</span>Student portal built for McKinley Park Music School by Nekolaunch. Sample students and teachers. Demo login with sample accounts.</p>
+    <div class="row" style="display:flex;gap:16px;flex-wrap:wrap"><a href="#your-portal">Pricing &amp; next steps</a><button type="button" id="reset">Reset demo</button></div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logo"/></svg><div><b>McKinley Park Music School</b><small>Student portal</small></div></div>
+    <div class="who" id="who" hidden><span id="who-name"></span><button class="btn sm" type="button" id="logout">Log out</button></div>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <section id="v-login" class="login" aria-labelledby="l-h">
+    <div class="login-card">
+      <h1 id="l-h">Log in</h1>
+      <p class="muted">Welcome to the McKinley Park Music School student portal.</p>
+      <div class="seg role" id="l-roles" role="group" aria-label="Who are you?">
+        <button type="button" data-role="student" aria-pressed="true">I'm a student</button>
+        <button type="button" data-role="teacher" aria-pressed="false">I'm a teacher</button>
+      </div>
+      <form id="f-login">
+        <div class="field"><label for="l-user">Username</label><input type="text" id="l-user" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+        <div class="field"><label for="l-pass">Password</label><input type="password" id="l-pass" autocomplete="off"></div>
+        <p class="small" id="l-err" style="color:var(--red);font-weight:600" hidden></p>
+        <button class="btn primary" type="submit">Log in</button>
+      </form>
+      <p class="small muted">The school gives every student and teacher their own username and password. Parents use their kid's student login.</p>
+      <p class="small muted" id="l-demo"></p>
+    </div>
+  </section>
+
+  <!-- STUDENT & PARENT VIEW -->
+  <div id="v-student" hidden>
+    <div class="band">
+      <div class="wrap">
+        <div>
+          <div class="pick-row" id="s-pick" role="group" aria-label="Choose student"></div>
+          <div class="hello"><h1 id="s-hello"></h1><p id="s-sub"></p></div>
+        </div>
+        <div class="meter">
+          <div class="meter-top"><div><p class="small muted">Practice this week</p><p class="meter-num" id="m-num"></p></div><p class="small muted" id="m-left"></p></div>
+          <div class="days" id="m-days"></div>
+          <div class="goalbar"><i id="m-goal"></i></div>
+          <div class="log"><span class="small" style="font-weight:600">Log today's practice:</span><button class="btn sm" type="button" data-add="10">+10 min</button><button class="btn sm" type="button" data-add="15">+15 min</button><button class="btn sm" type="button" data-add="30">+30 min</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap cols">
+      <div>
+        <section class="panel" aria-labelledby="h-hw"><div class="ph"><h2 id="h-hw">Homework</h2><span class="small muted" id="hw-count"></span></div><div id="hw" class="mini"></div></section>
+        <section class="panel" aria-labelledby="h-mk"><div class="ph"><h2 id="h-mk">Make-up lessons</h2><span class="small muted">For lessons you missed</span></div><div id="mk"></div></section>
+      </div>
+      <section class="panel" aria-labelledby="h-par"><div class="ph"><h2 id="h-par">For parents</h2><span class="small muted" id="par-teacher"></span></div>
+        <div id="notes-latest"></div>
+        <div><p style="font-weight:700;margin-bottom:10px">Progress</p><div class="skills" id="skills"></div></div>
+        <div id="notes-old"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- TEACHER VIEW -->
+  <div id="v-teacher" hidden>
+    <div class="wrap t-top">
+      <div><h1 id="t-hello"></h1><p class="muted" id="t-sub"></p></div>
+      <label for="t-who">Signed in as<select id="t-who"></select></label>
+    </div>
+    <div class="wrap t-grid">
+      <div class="roster" id="roster" role="group" aria-label="Your students"></div>
+      <section class="panel">
+        <div class="ph"><h2 id="w-name"></h2><span class="small muted" id="w-sub"></span></div>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="note" aria-selected="true">Note for parents</button>
+          <button type="button" role="tab" data-tab="hw" aria-selected="false">Homework</button>
+          <button type="button" role="tab" data-tab="video" aria-selected="false">Make-up video</button>
+        </div>
+
+        <form id="f-note" data-pane="note">
+          <div class="field"><label for="n-worked">What we worked on</label><textarea id="n-worked" placeholder="Today we worked on..."></textarea></div>
+          <div class="field"><label for="n-home">Practice at home</label><textarea id="n-home" placeholder="10 minutes a day on..."></textarea></div>
+          <div class="field"><label for="n-next">Next lesson</label><input type="text" id="n-next" placeholder="We'll start..."></div>
+          <div class="field"><p style="font-weight:600;font-size:15px">Update progress</p><div id="n-skills" class="skills"></div></div>
+          <button class="btn primary" type="submit">Post note for parents</button>
+        </form>
+
+        <form id="f-hw" data-pane="hw" hidden>
+          <div class="field"><label for="h-title">Assignment</label><input type="text" id="h-title" placeholder="e.g. Play 'Ode to Joy' hands together"></div>
+          <div class="field"><label for="h-detail">Details</label><textarea id="h-detail" placeholder="Slow tempo first, then speed up"></textarea></div>
+          <div class="field"><label for="h-due">Due</label><select id="h-due"><option>Next lesson</option><option>This Friday</option><option>In two weeks</option></select></div>
+          <button class="btn primary" type="submit">Add homework</button>
+          <div><p style="font-weight:700;margin:6px 0">Current homework</p><div id="w-hw" class="mini"></div></div>
+        </form>
+
+        <form id="f-video" data-pane="video" hidden>
+          <div class="field"><label for="v-missed">Missed lesson</label><select id="v-missed"></select></div>
+          <div class="field"><label for="v-title">Video title</label><input type="text" id="v-title" placeholder="e.g. Make-up: G and C chord changes"></div>
+          <div class="drop"><label for="v-file" style="font-weight:600">Choose a video from your phone or computer</label><input type="file" id="v-file" accept="video/*"><p class="small muted">In this demo the video stays until you refresh the page.</p></div>
+          <button class="btn primary" type="submit">Send to student</button>
+          <div><p style="font-weight:700;margin:6px 0">Make-up videos sent</p><div id="w-vid" class="mini"></div></div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <section class="pitch" id="your-portal">
+    <div class="wrap">
+      <div>
+        <h2>This portal is ready for your school</h2>
+        <p class="muted" style="margin-top:10px">No more missed lessons falling behind. Teachers send a make-up video, students always know their homework, and parents see what their kid is learning every week.</p>
+        <ol>
+          <li><b>Send us your list</b> of teachers and students.</li>
+          <li><b>We set up logins</b> for each teacher and each family.</li>
+          <li><b>You're live in less than a week</b>, on your own website.</li>
+        </ol>
+      </div>
+      <div class="price-card">
+        <div><p class="small muted" style="font-weight:600">Plans starting at</p><p class="price">$59<small> / month</small></p><p class="small muted">No setup fee. Pick what your school needs:</p></div>
+        <ul class="plan">
+          <li><b>Website <em>$59/mo</em></b><span>Your school's site on your own domain, hosted and kept up to date: holiday themes, new teachers, posts and reviews.</span></li>
+          <li><b>Website + student portal <em>$79/mo</em></b><span>Everything above, plus logins for every teacher and family, homework, parent notes and make-up videos.</span></li>
+          <li><b>Social media <em>+$199/mo</em></b><span>2 posts a week on Instagram and Facebook that match your website.</span></li>
+          <li><b>Google profile &amp; reviews <em>$99 once</em></b><span>We set up your Google Business Profile so you show up on Search and Maps, and get a review link families can tap to leave you 5 stars. Free with social media.</span></li>
+        </ul>
+        <div><p class="small muted" style="font-weight:600">Questions?</p><p style="font-weight:700">Casey, Nekolaunch</p><p class="small muted">[Your phone or email]</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">McKinley Park Music School · 2021 W 35th St, Chicago, IL 60609</div></footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box"><div class="ph"><h2 id="modal-title" style="font-size:26px"></h2><button class="btn sm" type="button" id="modal-close">Close</button></div><div id="modal-body"></div></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const KEY = "mpms-portal-demo-v1";
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SEED = {
+  teachers: [ { id: "andy", name: "Andy", teaches: "Guitar & bass" }, { id: "casey", name: "Casey", teaches: "Voice & piano" } ],
+  students: [
+    { id: "sofia", name: "Sofia", last: "R.", age: 9, inst: "Piano", teacher: "casey", goal: 90, week: [20, 15, 0, 0, 0, 0, 0], skills: { "Reading notes": 70, "Rhythm": 55, "Hand position": 80 }, missed: [] },
+    { id: "mateo", name: "Mateo", last: "G.", age: 12, inst: "Guitar", teacher: "andy", goal: 120, week: [30, 0, 0, 0, 0, 0, 0], skills: { "Chord changes": 65, "Strumming": 75, "Reading tab": 50 }, missed: ["Wed, Dec 16"] },
+    { id: "emma", name: "Emma", last: "L.", age: 15, inst: "Voice", teacher: "casey", goal: 100, week: [25, 20, 0, 0, 0, 0, 0], skills: { "Breath support": 60, "Pitch": 72, "Range": 48 }, missed: [] },
+    { id: "diego", name: "Diego", last: "M.", age: 10, inst: "Bass", teacher: "andy", goal: 90, week: [0, 10, 0, 0, 0, 0, 0], skills: { "Timing": 58, "Root notes": 80, "Fingerstyle": 45 }, missed: ["Sat, Dec 19"] }
+  ],
+  homework: [
+    { id: "h1", student: "sofia", title: "Play 'Ode to Joy' hands together", detail: "Slow first. Count out loud for the long notes.", due: "Next lesson", done: true },
+    { id: "h2", student: "sofia", title: "Flash cards: notes on the treble staff", detail: "5 minutes a day, aim for 20 cards without a mistake.", due: "Next lesson", done: false },
+    { id: "h3", student: "mateo", title: "Switch G to C chord, 60 times a day", detail: "Use the metronome at 60 bpm. Keep your thumb behind the neck.", due: "This Friday", done: false },
+    { id: "h4", student: "mateo", title: "Learn the intro riff of your song choice", detail: "Bring the tab next lesson.", due: "Next lesson", done: true },
+    { id: "h5", student: "emma", title: "Lip trills up and down the scale", detail: "Every day before singing. 3 rounds.", due: "Next lesson", done: false },
+    { id: "h6", student: "emma", title: "Memorize verse 1 of your audition song", detail: "Record yourself once and listen back.", due: "In two weeks", done: false },
+    { id: "h7", student: "diego", title: "Root notes along with 'Stand By Me'", detail: "Play along with the recording, just the root notes.", due: "Next lesson", done: false }
+  ],
+  notes: [
+    { id: "n1", student: "sofia", date: "Fri, Dec 18", teacher: "casey", worked: "Sofia played 'Ode to Joy' with both hands for the first time. Her hand position is much better.", home: "10 minutes a day: note flash cards, then 'Ode to Joy' slowly.", next: "We'll start a new song in the left hand." },
+    { id: "n2", student: "sofia", date: "Fri, Dec 11", teacher: "casey", worked: "Reading notes on the treble staff and keeping a steady beat.", home: "Clap the rhythm before playing.", next: "Both hands together." },
+    { id: "n3", student: "mateo", date: "Wed, Dec 9", teacher: "andy", worked: "G, C and D chords. Strumming pattern down, down-up.", home: "Chord changes with the metronome.", next: "First full song with three chords." },
+    { id: "n4", student: "emma", date: "Thu, Dec 17", teacher: "casey", worked: "Breath support on long phrases and the chorus of her audition song.", home: "Lip trills daily, sing the chorus twice a day.", next: "Work on the high note in the bridge." },
+    { id: "n5", student: "diego", date: "Sat, Dec 12", teacher: "andy", worked: "Playing root notes in time with a drum beat.", home: "Play along with 'Stand By Me' every day.", next: "Walking bass line, first steps." }
+  ],
+  videos: [
+    { id: "v1", student: "mateo", missed: "Wed, Dec 16", title: "Make-up: the D chord and smooth changes", length: "14 min", seen: false }
+  ]
+};
+const TODAY = 1; // Tuesday, Dec 22
+let S;
+const load = () => { try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {} return JSON.parse(JSON.stringify(SEED)); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, videos: S.videos.map(v => ({ ...v, url: null })) })); } catch (e) {} };
+S = load();
+S.videos.forEach(v => { if (v.uploaded && !v.url) v.lost = true; });
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
+const stu = id => S.students.find(s => s.id === id);
+const teacher = id => S.teachers.find(t => t.id === id);
+const sum = a => a.reduce((x, y) => x + y, 0);
+let view = "login", role = "student", curStu = "sofia", curTeacher = "casey", curT = "sofia", tab = "note";
+const SKEY = "mpms-portal-login-v1";
+try { const sv = JSON.parse(sessionStorage.getItem(SKEY) || "null"); if (sv && sv.view === "student" && stu(sv.id)) { view = "student"; curStu = sv.id; } else if (sv && sv.view === "teacher" && teacher(sv.id)) { view = "teacher"; curTeacher = sv.id; } } catch (e) {}
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600); }
+
+/* ---------- student view ---------- */
+function renderStudent() {
+  const s = stu(curStu);
+  $("s-pick").hidden = true;
+  $("s-hello").textContent = "Hi, " + s.name + "!";
+  $("s-sub").textContent = s.inst + " with " + teacher(s.teacher).name + " · age " + s.age;
+  const total = sum(s.week), max = Math.max(s.goal / 3, ...s.week);
+  $("m-num").innerHTML = total + ' <small>of ' + s.goal + ' min</small>';
+  $("m-left").textContent = total >= s.goal ? "Goal reached this week!" : (s.goal - total) + " minutes to go";
+  $("m-goal").style.width = Math.min(100, total / s.goal * 100) + "%";
+  $("m-days").innerHTML = s.week.map((m, i) => '<div class="day' + (i === TODAY ? " today" : "") + '"><div class="col">' + (m ? '<span class="v">' + m + '</span>' : '') + '<div class="fill" style="height:' + Math.round(m / max * 100) + '%"></div></div><span>' + (i === TODAY ? "Today" : DAYS[i]) + '</span></div>').join("");
+
+  const hw = S.homework.filter(h => h.student === s.id);
+  $("hw-count").textContent = hw.filter(h => h.done).length + " of " + hw.length + " done";
+  $("hw").innerHTML = hw.length ? hw.map(h => '<label class="task' + (h.done ? " done" : "") + '"><input type="checkbox" data-hw="' + h.id + '"' + (h.done ? " checked" : "") + '><span><b>' + esc(h.title) + '</b><span class="small muted">' + esc(h.detail) + '</span><br><span class="due' + (h.due === "This Friday" && !h.done ? " soon" : "") + '">Due: ' + esc(h.due) + '</span></span></label>').join("") : '<p class="empty">No homework right now. Keep practicing your favorite song!</p>';
+
+  const vids = S.videos.filter(v => v.student === s.id);
+  $("mk").innerHTML = vids.length ? '<div class="videos">' + vids.map(v => '<button class="vcard" type="button" data-video="' + v.id + '"><span class="thumb">' + (!v.seen ? '<span class="new">New</span>' : '') + '<span class="play"></span><span class="dur">' + esc(v.length) + '</span></span><b>' + esc(v.title) + '</b><span class="small muted">For the lesson on ' + esc(v.missed) + '</span></button>').join("") + '</div>' : '<p class="empty">You haven\'t missed any lessons. Nice work!</p>';
+
+  const notes = S.notes.filter(n => n.student === s.id);
+  $("par-teacher").textContent = "From " + teacher(s.teacher).name;
+  const noteHtml = (n, latest) => '<article class="note' + (latest ? " latest" : "") + '"><h3>' + (latest ? "Latest note · " : "") + esc(n.date) + '</h3><dl><div><dt>What we worked on</dt><dd>' + esc(n.worked) + '</dd></div><div><dt>Practice at home</dt><dd>' + esc(n.home) + '</dd></div>' + (n.next ? '<div><dt>Next lesson</dt><dd>' + esc(n.next) + '</dd></div>' : '') + '</dl></article>';
+  $("notes-latest").innerHTML = notes.length ? noteHtml(notes[0], true) : '<p class="empty">No notes yet.</p>';
+  $("notes-old").innerHTML = notes.length > 1 ? '<details><summary>Earlier notes (' + (notes.length - 1) + ')</summary><div style="display:grid;gap:14px;margin-top:12px">' + notes.slice(1).map(n => noteHtml(n, false)).join("") + '</div></details>' : '';
+  $("skills").innerHTML = Object.entries(s.skills).map(([k, v]) => '<div class="skill"><span>' + esc(k) + '</span><span class="bar"><i style="width:' + v + '%"></i></span><b>' + v + '%</b></div>').join("");
+}
+
+/* ---------- teacher view ---------- */
+function myStudents() { return S.students.filter(s => s.teacher === curTeacher); }
+function needsMakeup(s) { return s.missed.filter(d => !S.videos.some(v => v.student === s.id && v.missed === d)); }
+function renderTeacher() {
+  const t = teacher(curTeacher);
+  $("t-who").innerHTML = S.teachers.map(x => '<option value="' + x.id + '"' + (x.id === curTeacher ? " selected" : "") + '>' + esc(x.name) + ' (' + esc(x.teaches) + ')</option>').join("");
+  $("t-who").disabled = true;
+  const list = myStudents();
+  if (!list.some(s => s.id === curT)) curT = list[0].id;
+  const todo = list.reduce((n, s) => n + needsMakeup(s).length, 0);
+  $("t-hello").textContent = "Your students";
+  $("t-sub").textContent = list.length + " students · " + (todo ? todo + " missed lesson" + (todo > 1 ? "s" : "") + " need a make-up video" : "everyone is caught up");
+  $("roster").innerHTML = list.map(s => {
+    const hw = S.homework.filter(h => h.student === s.id), done = hw.filter(h => h.done).length, mins = sum(s.week), miss = needsMakeup(s);
+    return '<button class="srow" type="button" data-t="' + s.id + '" aria-pressed="' + (s.id === curT) + '"><span class="srow-top"><b>' + esc(s.name + " " + s.last) + '</b><span class="small muted">' + esc(s.inst) + '</span></span><span class="pills">' +
+      (miss.length ? '<span class="pill warn">Missed ' + esc(miss[0]) + ', needs make-up</span>' : '') +
+      '<span class="pill' + (done === hw.length && hw.length ? " ok" : "") + '">Homework ' + done + '/' + hw.length + '</span>' +
+      '<span class="pill' + (mins >= s.goal ? " ok" : "") + '">' + mins + '/' + s.goal + ' min</span></span></button>';
+  }).join("");
+  const s = stu(curT);
+  $("w-name").textContent = s.name + " " + s.last;
+  $("w-sub").textContent = s.inst + " · age " + s.age;
+  $("n-skills").innerHTML = Object.entries(s.skills).map(([k, v], i) => '<div class="range-row"><label for="sk' + i + '">' + esc(k) + '</label><input type="range" id="sk' + i + '" min="0" max="100" step="5" value="' + v + '" data-skill="' + esc(k) + '"><b id="skv' + i + '">' + v + '%</b></div>').join("");
+  const hw = S.homework.filter(h => h.student === s.id);
+  $("w-hw").innerHTML = hw.length ? hw.map(h => '<div class="mini-row"><span>' + esc(h.title) + '</span><span class="pill' + (h.done ? " ok" : "") + '">' + (h.done ? "Done" : "Not yet") + '</span></div>').join("") : '<p class="empty">None yet.</p>';
+  const missOpts = needsMakeup(s);
+  $("v-missed").innerHTML = missOpts.map(d => '<option>' + esc(d) + '</option>').join("") + '<option>Extra practice video</option>';
+  const vids = S.videos.filter(v => v.student === s.id);
+  $("w-vid").innerHTML = vids.length ? vids.map(v => '<div class="mini-row"><span>' + esc(v.title) + '</span><span class="pill' + (v.seen ? " ok" : "") + '">' + (v.seen ? "Watched" : "Not watched yet") + '</span></div>').join("") : '<p class="empty">None sent yet.</p>';
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== tab);
+}
+
+function renderLogin() {
+  document.querySelectorAll("[data-role]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
+  const ids = (role === "student" ? S.students : S.teachers).map(x => x.id);
+  $("l-demo").textContent = "Demo accounts for " + (role === "student" ? "students" : "teachers") + ": " + ids.join(", ") + ". Password: demo";
+}
+function render() {
+  $("v-login").hidden = view !== "login";
+  $("v-student").hidden = view !== "student";
+  $("v-teacher").hidden = view !== "teacher";
+  $("who").hidden = view === "login";
+  if (view === "login") { renderLogin(); return; }
+  $("who-name").textContent = view === "student" ? stu(curStu).name + " · student" : teacher(curTeacher).name + " · teacher";
+  view === "student" ? renderStudent() : renderTeacher();
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { view = b.dataset.view; render(); }));
+$("s-pick").addEventListener("click", e => { const b = e.target.closest("[data-stu]"); if (b) { curStu = b.dataset.stu; render(); } });
+document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => { const s = stu(curStu); s.week[TODAY] += +b.dataset.add; save(); render(); toast("Logged " + b.dataset.add + " minutes. Keep it up, " + s.name + "!"); }));
+$("hw").addEventListener("change", e => { const id = e.target.dataset.hw; if (!id) return; const h = S.homework.find(x => x.id === id); h.done = e.target.checked; save(); render(); if (h.done) toast("Nice! Homework checked off."); });
+$("mk").addEventListener("click", e => {
+  const b = e.target.closest("[data-video]"); if (!b) return;
+  const v = S.videos.find(x => x.id === b.dataset.video); v.seen = true; save();
+  $("modal-title").textContent = v.title;
+  $("modal-body").innerHTML = v.url ? '<video controls autoplay playsinline src="' + v.url + '"></video>' : '<div class="sample-video"><p>' + (v.lost ? "This demo video was cleared when the page reloaded. Upload it again from the Teacher view." : "Sample make-up lesson. In the real portal, the teacher's video plays here.") + '</p></div>';
+  $("modal").hidden = false; $("modal-close").focus(); render();
+});
+function closeModal() { $("modal").hidden = true; const vid = $("modal-body").querySelector("video"); if (vid) vid.pause(); }
+$("modal-close").addEventListener("click", closeModal);
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").hidden) closeModal(); });
+
+$("t-who").addEventListener("change", e => { curTeacher = e.target.value; render(); });
+$("roster").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) { curT = b.dataset.t; render(); } });
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
+$("n-skills").addEventListener("input", e => { if (e.target.type === "range") $("skv" + e.target.id.slice(2)).textContent = e.target.value + "%"; });
+
+$("f-note").addEventListener("submit", e => {
+  e.preventDefault();
+  const worked = $("n-worked").value.trim(), home = $("n-home").value.trim(), next = $("n-next").value.trim();
+  if (!worked) { $("n-worked").focus(); toast("Write what you worked on first."); return; }
+  const s = stu(curT);
+  document.querySelectorAll("#n-skills [data-skill]").forEach(r => s.skills[r.dataset.skill] = +r.value);
+  S.notes.unshift({ id: "n" + Date.now(), student: s.id, date: "Tue, Dec 22", teacher: curTeacher, worked, home: home || "Keep practicing this week's homework.", next });
+  e.target.reset(); save(); render();
+  toast("Posted. " + s.name + "'s parents can see it now.");
+});
+$("f-hw").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = $("h-title").value.trim();
+  if (!title) { $("h-title").focus(); toast("Give the assignment a name first."); return; }
+  const s = stu(curT);
+  S.homework.push({ id: "h" + Date.now(), student: s.id, title, detail: $("h-detail").value.trim(), due: $("h-due").value, done: false });
+  e.target.reset(); save(); render();
+  toast("Added to " + s.name + "'s homework.");
+});
+$("f-video").addEventListener("submit", e => {
+  e.preventDefault();
+  const file = $("v-file").files[0], s = stu(curT);
+  if (!file) { toast("Choose a video file first."); return; }
+  const missed = $("v-missed").value;
+  const url = URL.createObjectURL(file);
+  const v = { id: "v" + Date.now(), student: s.id, missed, title: $("v-title").value.trim() || ("Make-up lesson for " + missed), length: "New", seen: false, url, uploaded: true };
+  S.videos.unshift(v);
+  const probe = document.createElement("video"); probe.preload = "metadata"; probe.src = url;
+  probe.onloadedmetadata = () => { if (isFinite(probe.duration)) { v.length = Math.max(1, Math.round(probe.duration / 60)) + " min"; save(); render(); } };
+  e.target.reset(); save(); render();
+  toast("Sent. " + s.name + " can watch it now in the Student view.");
+});
+$("reset").addEventListener("click", () => { try { localStorage.removeItem(KEY); } catch (e) {} S = JSON.parse(JSON.stringify(SEED)); curT = "sofia"; tab = "note"; render(); toast("Demo reset to the sample data."); });
+
+$("l-roles").addEventListener("click", e => { const b = e.target.closest("[data-role]"); if (b) { role = b.dataset.role; $("l-err").hidden = true; renderLogin(); } });
+$("f-login").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = $("l-user").value.trim().toLowerCase(), pass = $("l-pass").value;
+  const ok = (role === "student" ? stu(id) : teacher(id)) && pass === "demo";
+  $("l-pass").value = "";
+  if (!ok) { $("l-err").textContent = "That username and password don't match a " + role + " account."; $("l-err").hidden = false; $("l-user").focus(); return; }
+  $("l-err").hidden = true; $("l-user").value = "";
+  if (role === "student") { curStu = id; view = "student"; } else { curTeacher = id; view = "teacher"; curT = myStudents()[0].id; tab = "note"; }
+  try { sessionStorage.setItem(SKEY, JSON.stringify({ view, id })); } catch (err) {}
+  render(); window.scrollTo(0, 0);
+  toast("Welcome, " + (view === "student" ? stu(id).name : teacher(id).name) + "!");
+});
+$("logout").addEventListener("click", () => { view = "login"; try { sessionStorage.removeItem(SKEY); } catch (e) {} render(); window.scrollTo(0, 0); });
+
+render();
+}
+</script>
+</body>
+</html>
