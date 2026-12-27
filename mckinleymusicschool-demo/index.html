@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>McKinley Park Music School</title>
+<meta name="claude:search" content="A demo website for a neighborhood music school, with lessons, teachers, recitals, Instagram reels and a lesson request form. Visitors browse instruments, meet teachers and switch to Spanish. Dark green poster style with large instrument photos and a pricing section, like a small business landing page.">
+<meta name="description" content="Private guitar, bass, piano, voice, drums and violin lessons for kids and adults at 2021 W 35th St, Chicago.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Big+Shoulders+Display:wght@700;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #111311; --surface: #1b1d1b; --surface-2: #232623; --ink: #f2f5f1; --muted: #a3ada1; --line: #2c302c;
+  --accent: #3d7a37; --on-accent: #fff; --accent-ink: #8cc785;
+  --glowA: #6fbf62; --glowB: #2f6a2a; --glowC: #0f1a0f; --hero-ink: #fff; --hero-soft: #d3e2d0;
+  --card-a: #f4f4f2; --card-b: #b9bcb8;
+  --head: "Plus Jakarta Sans", system-ui, sans-serif; --text: "Plus Jakarta Sans", system-ui, sans-serif; --hw: 800; --hls: -.035em;
+}
+:root[data-palette="sunset"] { --accent: #e5551f; --accent-ink: #ff9a62; --glowA: #ff8a3d; --glowB: #b8401a; --glowC: #1d0e08; --hero-soft: #f3d6c8; }
+:root[data-palette="white"] { --bg: #ffffff; --surface: #f1f4f0; --surface-2: #e7ece5; --ink: #141714; --muted: #5d685b; --line: #e1e7df; --accent-ink: #2f6a2a; }
+:root[data-font="bold"] { --head: "Big Shoulders Display", "Arial Narrow", sans-serif; --hw: 900; --hls: 0; }
+:root[data-font="poster"] { --head: Oswald, "Arial Narrow", sans-serif; --hw: 700; --hls: 0; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--text); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+h1, h2, h3 { font-family: var(--head); font-weight: var(--hw); letter-spacing: var(--hls); margin: 0; }
+p { margin: 0; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.note { font-size: 13px; color: var(--muted); }
+.eyebrow { font-size: 16px; font-weight: 600; color: var(--accent-ink); margin-bottom: 12px; }
+.h2 { font-size: clamp(34px, 4.6vw, 50px); line-height: 1.08; }
+
+/* pill buttons */
+.pill { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 6px 6px 20px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 600; font-size: 14px; background: var(--accent); color: var(--on-accent); white-space: nowrap; }
+.pill .dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--accent); flex: none; transition: transform .2s; }
+.pill:hover .dot { transform: translateX(3px); }
+.pill.light { background: #fff; color: #111; }
+.pill.light .dot { background: var(--accent); color: #fff; }
+.pill.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); padding: 6px 20px; }
+.pill.small { min-height: 36px; padding: 4px 16px; font-size: 13px; }
+.pill svg { width: 14px; height: 14px; }
+
+/* demo bar */
+.demo-bar { background: #000; color: #e8ece7; font-size: 13px; }
+.demo-bar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.demo-tag { background: var(--accent); color: #fff; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 10px; }
+.demo-links { display: flex; gap: 18px; }
+.demo-links a, .demo-links button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+
+/* hero card */
+.hero { position: relative; z-index: 2; overflow: hidden; border-radius: 0 0 40px 40px; padding: 26px 40px 36px; color: var(--hero-ink);
+  background: radial-gradient(70% 80% at 52% 18%, var(--glowA) 0%, var(--glowB) 42%, var(--glowC) 82%); }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.brand svg { width: 36px; height: 36px; }
+.links { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; font-size: 14px; }
+.links a:not(.pill):hover { color: var(--hero-soft); }
+.lang { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); color: #fff; border-radius: 999px; min-width: 44px; min-height: 36px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.lang:hover { background: rgba(255,255,255,.22); }
+.hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; min-height: 520px; margin-top: 18px; }
+.hero-copy { flex: 1 1 380px; min-width: 0; }
+.hero-copy .hey { font-size: 22px; font-weight: 600; color: var(--hero-soft); margin-bottom: 6px; }
+.hero h1 { font-size: clamp(52px, 7.4vw, 88px); line-height: .98; }
+.hero-copy .pill { margin-top: 30px; }
+.hero-gtr { flex: 0 0 220px; display: flex; justify-content: center; }
+.hero-gtr img { height: 520px; width: auto; transform: rotate(14deg); filter: drop-shadow(0 30px 40px rgba(0,0,0,.45)); }
+.hero-side { flex: 1 1 260px; min-width: 0; max-width: 320px; }
+.hero-side .big { font-family: var(--head); font-size: 24px; line-height: 1.25; font-weight: 700; margin-bottom: 14px; }
+.what { margin-top: 18px; font-size: 18px; line-height: 1.5; color: var(--hero-soft); max-width: 440px; }
+.hero-ctas { display: flex; align-items: center; gap: 12px 22px; flex-wrap: wrap; margin-top: 26px; }
+.hero-ctas .pill { margin-top: 0; }
+.hero-tel { font-weight: 700; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.4); }
+.why-h { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--hero-soft); margin-bottom: 14px; }
+.why { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.why li { padding-left: 16px; border-left: 2px solid rgba(255,255,255,.25); }
+.why b { display: block; font-family: var(--head); font-size: 20px; line-height: 1.2; }
+.why span { display: block; font-size: 14px; color: var(--hero-soft); margin-top: 2px; }
+.services { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 26px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.16); list-style: none; padding-left: 0; margin-bottom: 0; }
+.services b { display: block; font-size: 12px; color: var(--hero-soft); opacity: .9; }
+.services span { display: block; margin-top: 4px; font-size: 15px; }
+
+/* strip under hero */
+.strip { background: var(--surface); border-radius: 0 0 40px 40px; margin-top: -40px; padding: 74px 40px 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 48px; }
+.strip > p { font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--muted); max-width: 140px; }
+.strip ul { display: flex; flex-wrap: wrap; gap: 18px 40px; flex: 1 1 560px; justify-content: space-between; list-style: none; margin: 0; padding: 0; }
+.strip li { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+.strip i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-ink); }
+.strip i.o { background: none; border: 3px solid var(--accent-ink); }
+.strip i.sq { border-radius: 4px; }
+.strip i.pl { width: 26px; height: 15px; border-radius: 999px; background: none; border: 3px solid var(--accent-ink); }
+
+section.sec { padding: 104px 16px 0; }
+.about-top { display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-start; margin-bottom: 44px; }
+.about-top > div { flex: 1 1 400px; min-width: 0; }
+.about-top .lead { font-size: 21px; line-height: 1.4; font-weight: 600; }
+.about-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.card { position: relative; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, var(--card-a), var(--card-b)); }
+.card img { height: auto; filter: grayscale(1) contrast(1.1); transition: transform .5s; }
+.card:hover img { transform: scale(1.04); }
+.card .c-piano { width: 86%; }
+.card .c-violin { height: 74% !important; width: auto; transform: rotate(18deg); }
+.card:hover .c-violin { transform: rotate(18deg) scale(1.04); }
+.card .c-snare { width: 72%; }
+.card span { position: absolute; left: 16px; bottom: 14px; background: #111311; color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+
+/* teachers */
+.teach { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; }
+.t-photo { position: relative; margin: 0; aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 50% 30%, var(--surface-2), var(--surface)); display: grid; place-items: center; }
+.t-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t-photo figcaption { color: var(--muted); font-size: 13px; text-align: center; padding: 20px; }
+.t-photo.filled figcaption { display: none; }
+.t-name { font-size: clamp(48px, 6vw, 72px); line-height: 1; margin: 6px 0 8px; }
+.t-role { color: var(--accent-ink); font-weight: 600; }
+.t-bio { margin-top: 18px; font-size: 18px; line-height: 1.6; max-width: 540px; }
+.t-nav { display: flex; align-items: center; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+.t-nav .arr { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.t-nav .arr:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
+.t-nav .arr svg { width: 16px; height: 16px; }
+.tabs { display: flex; gap: 8px; margin-left: 8px; }
+.tabs button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 600; font-size: 14px; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* lessons + instagram */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
+.lesson { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.lesson:first-child { border-top: 1px solid var(--line); }
+.lesson b { font-family: var(--head); font-weight: var(--hw); font-size: 22px; letter-spacing: var(--hls); }
+.lesson b small { font: 700 12px var(--text); color: var(--accent-ink); margin-right: 10px; letter-spacing: 0; }
+.lesson span { grid-column: 1; font-size: 14px; color: var(--muted); }
+.lesson .pill { grid-row: 1 / 3; grid-column: 2; }
+.ig-reels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.reel-embed { display: block; width: 100%; height: 600px; border: 0; border-radius: 18px; background: #fff; }
+.reel { position: relative; display: grid; align-content: end; gap: 4px; aspect-ratio: 9 / 14; padding: 18px; border-radius: 18px; overflow: hidden; color: #fff; background: radial-gradient(90% 70% at 50% 30%, var(--glowA), var(--glowB) 55%, var(--glowC)); }
+.reel:hover .play { transform: translate(-50%, -50%) scale(1.06); }
+.reel .play { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.reel .play::after { content: ""; position: absolute; left: 26px; top: 20px; border-left: 18px solid var(--accent); border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+.reel b { font-size: 17px; }
+.reel small { font-size: 13px; color: var(--hero-soft); }
+.ig { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ig figure { position: relative; margin: 0; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--surface); display: grid; place-items: center; }
+.ig figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ig figcaption { font-size: 12px; color: var(--muted); text-align: center; padding: 8px; }
+.ig figure.filled figcaption { display: none; }
+.ig-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+
+/* recitals */
+.rec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 40px; flex-wrap: wrap; margin-bottom: 28px; }
+.rec-head .note { max-width: 380px; font-size: 15px; }
+.date { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 20px; padding: 18px 24px; border-radius: 18px; background: var(--surface); margin-bottom: 10px; }
+.date .day b { font-family: var(--head); font-weight: var(--hw); font-size: 34px; line-height: 1; margin-right: 6px; }
+.date .day small { font-size: 12px; color: var(--muted); }
+.date .where { font-weight: 600; }
+.date .where em { font-style: normal; color: var(--muted); font-weight: 400; margin-left: 10px; }
+.tag { font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.date.up { background: var(--accent); color: #fff; }
+.date.up .day small, .date.up .where em { color: rgba(255,255,255,.8); }
+.date.up .tag { background: #fff; color: var(--accent); }
+
+.students { margin-top: 104px; background: var(--surface); border-radius: 32px; padding: 44px 48px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 28px 40px; align-items: center; }
+.s-lead { margin-top: 12px; color: var(--muted); max-width: 460px; }
+.s-feats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.s-feats li { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.s-feats li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-ink); flex: none; }
+/* pitch (demo) */
+.pitch { margin-top: 104px; border-radius: 40px; padding: 64px 48px; color: #fff; background: radial-gradient(80% 120% at 85% 0%, var(--glowB) 0%, var(--glowC) 70%); }
+.pitch-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.pitch h2 { font-size: clamp(34px, 4.6vw, 50px); line-height: 1.06; }
+.pitch .lead { margin-top: 16px; font-size: 17px; color: var(--hero-soft); max-width: 500px; }
+.steps { list-style: none; margin: 30px 0 0; padding: 0; counter-reset: s; display: grid; gap: 18px; }
+.steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; counter-increment: s; }
+.steps li::before { content: "#0" counter(s); font-weight: 700; font-size: 13px; color: var(--hero-soft); padding-top: 3px; }
+.steps h3 { font-family: var(--text); font-size: 17px; font-weight: 700; letter-spacing: 0; }
+.steps p { font-size: 14px; color: var(--hero-soft); }
+.pitch .pill.ghost { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); margin-top: 28px; }
+.price-card { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.14); border-radius: 24px; padding: 8px 28px; }
+.price-row { padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+.price-row:last-child { border: 0; }
+.price-row .cap { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--hero-soft); }
+.price { font-family: var(--head); font-weight: var(--hw); font-size: 44px; line-height: 1.1; margin: 4px 0; }
+.price small { font: 500 15px var(--text); color: var(--hero-soft); }
+.price-row .note { color: var(--hero-soft); }
+
+/* contact */
+.contact { margin-top: 104px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.phone { font-family: var(--head); font-weight: var(--hw); font-size: clamp(36px, 5vw, 56px); line-height: 1.05; margin-top: 6px; letter-spacing: var(--hls); }
+.addr { margin-top: 10px; color: var(--muted); }
+.socials { display: flex; gap: 20px; margin-top: 22px; font-weight: 600; font-size: 14px; flex-wrap: wrap; }
+.socials a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent-ink); }
+form.req { background: var(--surface); border-radius: 24px; padding: 28px; display: grid; gap: 12px; }
+form.req label { font-weight: 700; font-size: 18px; }
+form.req input, form.req select { min-height: 50px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 16px; width: 100%; }
+form.req .pill { justify-self: start; }
+.result { margin-top: 12px; background: var(--surface-2); border-radius: 16px; padding: 18px; }
+.result pre { white-space: pre-wrap; font: 14px/1.5 var(--text); margin: 10px 0 14px; padding: 12px; border-radius: 10px; background: var(--bg); }
+footer.foot { margin-top: 72px; padding: 26px 16px 90px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px; font-size: 13px; color: var(--muted); }
+footer.foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+footer.foot a:hover { color: var(--ink); }
+.credit { flex-basis: 100%; font-size: 11px; }
+
+/* customizer (demo) */
+.custom-fab { position: fixed; right: 18px; bottom: 18px; z-index: 40; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+.custom-panel { position: fixed; right: 18px; bottom: 80px; z-index: 41; width: min(360px, calc(100vw - 36px)); background: #fff; color: #141714; border-radius: 22px; padding: 22px; display: grid; gap: 18px; box-shadow: 0 30px 60px rgba(0,0,0,.4); }
+.custom-panel[hidden] { display: none; }
+.panel-head { display: flex; justify-content: space-between; gap: 12px; }
+.panel-head h2 { font-family: var(--text); font-size: 20px; font-weight: 800; letter-spacing: 0; }
+.panel-head .note, .custom-panel .note { color: #5d685b; }
+.x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #eef1ed; cursor: pointer; font-size: 20px; flex: none; }
+.cap2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #5d685b; margin-bottom: 8px; }
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.opt { display: grid; justify-items: center; gap: 6px; padding: 10px 6px; border-radius: 14px; border: 1.5px solid #e1e7df; background: #fff; cursor: pointer; font-size: 12px; font-weight: 600; color: #141714; }
+.opt[aria-pressed="true"] { border-color: #3d7a37; box-shadow: 0 0 0 2px #3d7a37 inset; }
+.sw { display: flex; }
+.sw i { width: 18px; height: 18px; border-radius: 50%; margin-left: -4px; box-shadow: 0 0 0 2px #fff; }
+.aa { font-size: 22px; line-height: 1; }
+.panel-cta { background: #111311; color: #fff; border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 700; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; color: #111; padding: 10px 18px; border-radius: 999px; font-weight: 600; z-index: 50; }
+
+@media (max-width: 900px) {
+  .hero { padding: 20px 22px 28px; border-radius: 0 0 28px 28px; }
+  .links a:not(.pill) { display: none; }
+  .nav { flex-wrap: nowrap; }
+  .nav .pill { padding-left: 14px; gap: 8px; font-size: 13px; }
+  .links { flex-wrap: nowrap; gap: 10px; }
+  .hero-row { min-height: 0; }
+  .hero-row { position: relative; display: block; margin-top: 10px; }
+  .hero-copy { position: relative; z-index: 1; min-height: 380px; padding-top: 56px; }
+  .hero-copy .hey { font-size: 14px; }
+  .what { font-size: 15px; max-width: 58%; margin-top: 14px; }
+  .hero-ctas { margin-top: 20px; gap: 10px 16px; }
+  .why { grid-template-columns: 1fr; gap: 14px; }
+  .hero h1 { font-size: clamp(44px, 12.6vw, 84px); line-height: .95; }
+  .hero-gtr { position: absolute; z-index: 2; top: 0; right: -6%; width: min(42%, 150px); pointer-events: none; }
+  .hero-gtr img { height: auto; width: 82%; margin: 0 auto; transform: rotate(14deg); }
+  .hero-side { position: relative; z-index: 1; max-width: none; margin-top: 30px; }
+  .services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .strip { padding: 64px 22px 28px; border-radius: 0 0 28px 28px; }
+  .strip ul { justify-content: flex-start; }
+  section.sec { padding: 80px 0 0; }
+  .cards { gap: 8px; }
+  .card { border-radius: 14px; }
+  .card span { left: 6px; bottom: 6px; font-size: 10px; padding: 3px 8px; }
+  .teach, .two, .pitch-grid, .contact { grid-template-columns: 1fr; gap: 36px; }
+  .t-photo { aspect-ratio: 1; }
+  .ig-reels { grid-template-columns: 1fr; }
+  .reel-embed { height: 620px; }
+  .reel { aspect-ratio: 4 / 5; }
+  .students { grid-template-columns: 1fr; padding: 32px 24px; border-radius: 24px; margin-top: 80px; }
+  .students .pill { justify-self: start; }
+  .pitch { padding: 44px 24px; border-radius: 28px; margin-top: 80px; }
+  .contact { margin-top: 80px; }
+  .date { grid-template-columns: 1fr auto; padding: 16px 18px; }
+  .date .where { grid-column: 1 / 3; grid-row: 2; }
+  .date .where em { display: block; margin: 2px 0 0; }
+  .demo-links { gap: 14px; }
+}
+@media (max-width: 420px) { .brand span { display: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 40 40">
+    <circle cx="20" cy="20" r="20" fill="#7bb175"/>
+    <circle cx="20" cy="20" r="16.4" fill="none" stroke="#fff" stroke-width="1.8"/>
+    <g stroke="#1a1a1a" stroke-width=".35" fill="#fff"><rect x="9.5" y="12.5" width="3" height="15"/><rect x="12.5" y="12.5" width="3" height="15"/><rect x="15.5" y="12.5" width="3" height="15"/><rect x="18.5" y="12.5" width="3" height="15"/><rect x="21.5" y="12.5" width="3" height="15"/><rect x="24.5" y="12.5" width="3" height="15"/><rect x="27.5" y="12.5" width="3" height="15"/></g>
+    <g fill="#111"><rect x="11.5" y="12.5" width="2" height="9"/><rect x="14.5" y="12.5" width="2" height="9"/><rect x="20.5" y="12.5" width="2" height="9"/><rect x="23.5" y="12.5" width="2" height="9"/><rect x="26.5" y="12.5" width="2" height="9"/></g>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- DEMO ONLY: remove at launch -->
+<div class="demo-bar demo-only"><div class="wrap">
+  <p><span class="demo-tag">Demo</span>Built for McKinley Park Music School by Nekolaunch.</p>
+  <div class="demo-links"><button type="button" data-open-custom>Make it yours</button><a href="#your-site">Pricing &amp; next steps</a></div>
+</div></div>
+
+<div class="wrap">
+<header class="hero" id="top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span>McKinley Park Music</span></a>
+    <div class="links">
+      <a href="#lessons">Lessons</a><a href="#teachers">Teachers</a><a href="#recitals">Recitals</a><a href="#students">I'm a student</a>
+      <button class="lang" type="button" id="lang-btn" aria-label="Ver en español">ES</button>
+      <a class="pill light" href="#contact">Request a lesson<span class="dot"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+    </div>
+  </nav>
+  <div class="hero-row">
+    <div class="hero-copy">
+      <p class="hey">Music school in McKinley Park, Chicago</p>
+      <h1>McKinley<br>Park Music</h1>
+      <p class="what">Private music lessons for kids and adults. Guitar, bass, piano, voice, drums and violin.</p>
+      <div class="hero-ctas">
+        <a class="pill light" href="#contact">Book a lesson<span class="dot"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+        <a class="hero-tel" href="tel:+17088219868">(708) 821-9868</a>
+      </div>
+    </div>
+    <div class="hero-gtr"><img src="img/guitar-electric-lg.webp" alt="" width="497" height="1609"></div>
+    <div class="hero-side">
+      <p class="why-h">Why families choose us</p>
+      <ul class="why">
+        <li><b>18+ teachers</b><span>Guitar, piano and violin specialists</span></li>
+        <li><b>One-on-one lessons</b><span>Built around each student, from first chord to first song</span></li>
+        <li><b>Free recitals</b><span>Students perform on stage at the McKinley Park Library</span></li>
+      </ul>
+    </div>
+  </div>
+  <ul class="services">
+    <li><b>#01</b><span>Guitar &amp; Bass</span></li>
+    <li><b>#02</b><span>Piano</span></li>
+    <li><b>#03</b><span>Voice &amp; Singing</span></li>
+    <li><b>#04</b><span>Drums &amp; Violin</span></li>
+  </ul>
+</header>
+
+<div class="strip">
+  <p>Free student recitals every season</p>
+  <ul>
+    <li><i class="o"></i>Kids</li>
+    <li><i></i>Teens</li>
+    <li><i class="sq"></i>Adults</li>
+    <li><i class="pl"></i>English &amp; Español</li>
+  </ul>
+</div>
+
+<main>
+  <section class="sec" id="about" aria-labelledby="about-h">
+    <div class="about-top">
+      <div>
+        <p class="eyebrow">Behind the lessons</p>
+        <h2 class="h2" id="about-h">Making Music Part<br>of Everyday Life</h2>
+      </div>
+      <div>
+        <p class="lead">Patient teachers, real songs and a stage to play on. We help every student love practicing and keep growing.</p>
+        <div class="about-row">
+          <p class="note">2021 W 35th St, Chicago<br>(708) 821-9868</p>
+          <a class="pill" href="#contact">Request a lesson<span class="dot"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+        </div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card"><img class="c-piano" src="img/piano.webp" alt="Grand piano" width="848" height="413" loading="lazy"><span>Piano</span></div>
+      <div class="card"><img class="c-violin" src="img/violin.webp" alt="Violin and bow" width="776" height="700" loading="lazy"><span>Violin</span></div>
+      <div class="card"><img class="c-snare" src="img/snare.webp" alt="Snare drum" width="700" height="485" loading="lazy"><span>Drums</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="teachers" aria-labelledby="t-h">
+    <div class="teach">
+      <figure class="t-photo" id="t-photo"><figcaption></figcaption></figure>
+      <div>
+        <p class="eyebrow" id="t-h">Meet our teachers</p>
+        <h2 class="t-name" id="t-name"></h2>
+        <p class="t-role" id="t-role"></p>
+        <p class="t-bio" id="t-bio"></p>
+        <div class="t-nav">
+          <button class="arr" type="button" id="t-prev" aria-label="Previous teacher"><svg aria-hidden="true" style="transform:scaleX(-1)"><use href="#arrow"/></svg></button>
+          <button class="arr" type="button" id="t-next" aria-label="Next teacher"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <div class="tabs" id="t-tabs" role="group" aria-label="Choose a teacher"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="lessons" aria-labelledby="l-h">
+    <div class="two">
+      <div>
+        <p class="eyebrow">One-on-one</p>
+        <h2 class="h2" id="l-h" style="margin-bottom:28px">Lessons</h2>
+        <div id="lesson-list"></div>
+        <p class="note" style="margin-top:14px">Every lesson is one-on-one. No experience needed.</p>
+      </div>
+      <div>
+        <p class="eyebrow">@mckinleyparkmusicschool</p>
+        <h2 class="h2" style="margin-bottom:28px">From our Instagram</h2>
+        <div class="ig-reels" id="ig-reels"></div>
+        <div class="ig" id="ig"></div>
+        <div class="ig-foot"><p class="note">Recitals, students and life at the school.</p><a class="pill small" href="https://www.instagram.com/mckinleyparkmusicschool/" target="_blank" rel="noopener">Follow us</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="recitals" aria-labelledby="r-h">
+    <div class="rec-head">
+      <div><p class="eyebrow">On stage</p><h2 class="h2" id="r-h">Recitals</h2></div>
+      <p class="note">Free and open to all ages, at the McKinley Park branch of the Chicago Public Library.</p>
+    </div>
+    <div id="dates"></div>
+  </section>
+
+
+  <section class="students" id="students" aria-labelledby="s-h">
+    <div>
+      <p class="eyebrow">Student portal</p>
+      <h2 class="h2" id="s-h">Already a student?</h2>
+      <p class="s-lead">See your homework, watch make-up lessons and read your teacher's notes. Parents can follow progress too.</p>
+    </div>
+    <ul class="s-feats">
+      <li>Homework</li><li>Make-up videos</li><li>Teacher notes</li><li>Practice tracker</li>
+    </ul>
+    <a class="pill" href="portal/">I'm a student<span class="dot"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+  </section>
+
+  <!-- DEMO ONLY: remove at launch -->
+  <section class="pitch demo-only" id="your-site" aria-labelledby="p-h">
+    <div class="pitch-grid">
+      <div>
+        <h2 id="p-h">This website is ready for you</h2>
+        <p class="lead">This is a demo built for McKinley Park Music School. Once you say yes, it goes online at your own web address. Want something changed? We'll change it.</p>
+        <ol class="steps">
+          <li><div><h3>Send your details</h3><p>Your teachers' names and photos, lesson prices and hours.</p></div></li>
+          <li><div><h3>We finish it</h3><p>We add your info and Instagram photos, make any tweaks and set up your domain.</p></div></li>
+          <li><div><h3>You're live</h3><p>In less than a week, parents can find you on Google and request lessons.</p></div></li>
+        </ol>
+        <button class="pill ghost" type="button" data-open-custom>Make it yours</button>
+      </div>
+      <div class="price-card">
+        <div class="price-row"><p class="cap">Setup</p><p class="price">Free</p><p class="note">You already paid for a website once, so the new design is on us. We keep whatever you like from your old site and this one.</p></div>
+        <div class="price-row"><p class="cap">Website</p><p class="price">$59<small> / month</small></p><p class="note">Hosting, your domain and security, and we keep your site up to date: holiday themes, new teachers, posts, reviews and anything new you launch.</p></div>
+        <div class="price-row"><p class="cap">Website + student portal</p><p class="price">$79<small> / month</small></p><p class="note">Everything above, plus logins for teachers and families, homework, parent notes and make-up videos.</p></div>
+        <div class="price-row"><p class="cap">Questions?</p><p style="font-weight:600">Casey · Nekolaunch</p><p class="note">[Your phone or email]</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="c-h">
+    <div>
+      <p class="eyebrow" id="c-h">Contact</p>
+      <p class="phone"><a href="tel:+17088219868">(708) 821-9868</a></p>
+      <p class="addr">2021 W 35th St, Chicago, IL 60609</p>
+      <div class="socials"><a href="https://www.instagram.com/mckinleyparkmusicschool/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Mckinleyparkmusicschool/" target="_blank" rel="noopener">Facebook</a><a href="https://www.google.com/maps/search/?api=1&query=2021+W+35th+St+Chicago+IL+60609" target="_blank" rel="noopener">Open in Maps</a></div>
+    </div>
+    <div>
+      <form class="req" id="req" novalidate>
+        <label for="r-name">Request a lesson</label>
+        <input id="r-name" placeholder="Student name" autocomplete="name">
+        <select id="r-inst" aria-label="Instrument"></select>
+        <button class="pill" type="submit">Send<span class="dot"><svg aria-hidden="true"><use href="#arrow"/></svg></span></button>
+        <p class="note" id="r-err" hidden>Add the student's name first.</p>
+      </form>
+      <div class="result" id="result" hidden><p>Your request is ready. Text it to (708) 821-9868.</p><pre id="result-text"></pre><button class="pill small" type="button" id="copy-req">Copy request</button></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© 2026 McKinley Park Music School</span>
+  <nav aria-label="Footer"><a href="#top">Home</a><a href="#teachers">Teachers</a><a href="#lessons">Lessons</a><a href="#recitals">Recitals</a><a href="portal/">Student portal</a></nav>
+  <p class="credit">Instrument photos from Wikimedia Commons contributors. Piano by Butikpiano. Snare drum by themusicianlab, CC BY 2.0.</p>
+</footer>
+</div>
+
+<!-- DEMO ONLY: remove at launch -->
+<button class="pill custom-fab demo-only" id="custom-fab" type="button" aria-expanded="false" aria-controls="custom-panel">Make it yours</button>
+<div class="custom-panel demo-only" id="custom-panel" role="dialog" aria-label="Colors and fonts" hidden>
+  <div class="panel-head"><div><h2>Make it yours</h2><p class="note">Try a different look. Your logo stays the same.</p></div><button class="x" type="button" id="custom-close" aria-label="Close">×</button></div>
+  <div><p class="cap2">Colors</p><div class="opts">
+    <button class="opt" type="button" data-palette-opt="park" aria-pressed="true"><span class="sw"><i style="background:#6fbf62"></i><i style="background:#2f6a2a"></i><i style="background:#111311"></i></span>Park green</button>
+    <button class="opt" type="button" data-palette-opt="sunset" aria-pressed="false"><span class="sw"><i style="background:#ff8a3d"></i><i style="background:#b8401a"></i><i style="background:#111311"></i></span>Sunset</button>
+    <button class="opt" type="button" data-palette-opt="white" aria-pressed="false"><span class="sw"><i style="background:#6fbf62"></i><i style="background:#f1f4f0;box-shadow:0 0 0 2px #fff, inset 0 0 0 1px #ccc"></i><i style="background:#fff;box-shadow:0 0 0 2px #fff, inset 0 0 0 1px #ccc"></i></span>Clean white</button>
+  </div></div>
+  <div><p class="cap2">Fonts</p><div class="opts">
+    <button class="opt" type="button" data-font-opt="modern" aria-pressed="true"><span class="aa" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800">Aa</span>Modern</button>
+    <button class="opt" type="button" data-font-opt="bold" aria-pressed="false"><span class="aa" style="font-family:'Big Shoulders Display',sans-serif;font-weight:900">Aa</span>Bold</button>
+    <button class="opt" type="button" data-font-opt="poster" aria-pressed="false"><span class="aa" style="font-family:Oswald,sans-serif;font-weight:700">Aa</span>Poster</button>
+  </div></div>
+  <div class="panel-cta"><p>This website is ready for you</p><a class="pill small" href="#your-site" id="custom-go">Click here</a></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* Photos from the school's Instagram: put each image file in the img folder and write its path here, e.g. "img/andy.jpg". */
+const PHOTOS = { andy: "", casey: "", ig1: "", ig2: "", ig3: "", ig4: "", ig5: "", ig6: "" };
+
+const TEACHERS = [
+  { id: "andy", name: "Andy", role: "Founder · Guitar & bass", bio: "Andy founded McKinley Park Music School and teaches guitar and bass. He also runs the school's free student recitals at the McKinley Park Library.", photo: "Photo of Andy" },
+  { id: "casey", name: "Casey", role: "Teacher · Voice, piano & guitar", bio: "Casey is a singer, guitarist and songwriter who has performed live since 2021. He teaches voice, piano and guitar, starting every student with songs they love.", photo: "Photo of Casey" }
+];
+const LESSONS = [ ["Guitar", "Acoustic and electric"], ["Bass", "Groove and timing"], ["Piano", "Reading and chords"], ["Voice", "Every style, every range"], ["Drums", "Rock, funk and Latin"], ["Violin", "Classical and folk"] ];
+/* Instagram reels and posts, embedded with Instagram's own player. Paste each post's link here. */
+const IG_POSTS = ["https://www.instagram.com/reel/DhJeu1vBC05/", "https://www.instagram.com/reel/DhB2ME4h3tB/"];
+const IG = ["Recital on stage", "Student with guitar", "Piano lesson"];
+const RECITALS = [
+  { d: "12", m: "Oct", y: "2025", time: "Sun · 1–4 p.m." },
+  { d: "9", m: "Nov", y: "2025", time: "Sun · 1–4:30 p.m." },
+  { d: "26", m: "Apr", y: "2026", time: "Sun · 1–4 p.m." },
+  { d: "7", m: "Jun", y: "2026", time: "Sun · 1–4 p.m." },
+  { d: "20", m: "Sep", y: "2026", time: "Sun · 1–4 p.m." }
+];
+const ES = {
+  "Make it yours": "Hazlo tuyo", "Pricing & next steps": "Precios y siguientes pasos", "Built for McKinley Park Music School by Nekolaunch.": "Hecho para McKinley Park Music School por Nekolaunch.",
+  "Teachers": "Maestros", "Lessons": "Clases", "Recitals": "Recitales", "Contact": "Contacto", "Home": "Inicio", "Music school in McKinley Park, Chicago": "Escuela de música en McKinley Park, Chicago", "Private music lessons for kids and adults. Guitar, bass, piano, voice, drums and violin.": "Clases privadas de música para niños y adultos. Guitarra, bajo, piano, canto, batería y violín.", "Book a lesson": "Reserva una clase", "Why families choose us": "Por qué nos eligen las familias", "18+ teachers": "Más de 18 maestros", "Guitar, piano and violin specialists": "Especialistas en guitarra, piano y violín", "One-on-one lessons": "Clases individuales", "Built around each student, from first chord to first song": "Hechas para cada alumno, del primer acorde a la primera canción", "Free recitals": "Recitales gratis", "Students perform on stage at the McKinley Park Library": "Los alumnos tocan en el escenario de la biblioteca de McKinley Park", "I'm a student": "Soy alumno", "Student portal": "Portal de alumnos", "Already a student?": "¿Ya eres alumno?", "See your homework, watch make-up lessons and read your teacher's notes. Parents can follow progress too.": "Revisa tu tarea, mira clases de reposición y lee las notas de tu maestro. Los papás también pueden ver el progreso.", "Homework": "Tarea", "Make-up videos": "Videos de reposición", "Teacher notes": "Notas del maestro", "Practice tracker": "Registro de práctica",
+  "Hey, we're": "Hola, somos", "Great music starts with a great teacher.": "La buena música empieza con un buen maestro.",
+  "Private lessons for kids and adults on 35th Street, from the first chord to the first recital.": "Clases privadas para niños y adultos en la calle 35, desde el primer acorde hasta el primer recital.",
+  "Guitar & Bass": "Guitarra y bajo", "Voice & Singing": "Voz y canto", "Drums & Violin": "Batería y violín",
+  "Free student recitals every season": "Recitales gratis para alumnos cada temporada", "Kids": "Niños", "Teens": "Jóvenes", "Adults": "Adultos", "English & Español": "Inglés y español",
+  "Behind the lessons": "Detrás de las clases", "Making Music Part": "La música como parte", "of Everyday Life": "de tu día a día",
+  "Patient teachers, real songs and a stage to play on. We help every student love practicing and keep growing.": "Maestros pacientes, canciones reales y un escenario para tocar. Ayudamos a cada alumno a disfrutar la práctica y seguir creciendo.",
+  "Request a lesson": "Pide una clase", "Meet our teachers": "Conoce a los maestros", "One-on-one": "Individuales", "Follow along": "Síguenos de cerca", "On stage": "En el escenario",
+  "Founder · Guitar & bass": "Fundador · Guitarra y bajo", "Teacher · Voice, piano & guitar": "Maestro · Canto, piano y guitarra",
+  "Andy founded McKinley Park Music School and teaches guitar and bass. He also runs the school's free student recitals at the McKinley Park Library.": "Andy fundó McKinley Park Music School y enseña guitarra y bajo. También organiza los recitales gratuitos de alumnos en la biblioteca de McKinley Park.",
+  "Casey is a singer, guitarist and songwriter who has performed live since 2021. He teaches voice, piano and guitar, starting every student with songs they love.": "Casey es cantante, guitarrista y compositor, y se presenta en vivo desde 2021. Enseña canto, piano y guitarra, y empieza con las canciones que a cada alumno le gustan.",
+  "Guitar": "Guitarra", "Bass": "Bajo", "Piano": "Piano", "Voice": "Canto", "Drums": "Batería", "Violin": "Violín",
+  "Acoustic and electric": "Acústica y eléctrica", "Groove and timing": "Groove y tiempo", "Reading and chords": "Lectura y acordes", "Every style, every range": "Todos los estilos y rangos", "Rock, funk and Latin": "Rock, funk y latino", "Classical and folk": "Clásico y folk",
+  "Request": "Pedir", "Every lesson is one-on-one. No experience needed.": "Todas las clases son individuales. No necesitas experiencia.",
+  "From our Instagram": "En nuestro Instagram", "Recitals, students and life at the school.": "Recitales, alumnos y la vida en la escuela.", "Follow us": "Síguenos",
+  "Free and open to all ages, at the McKinley Park branch of the Chicago Public Library.": "Gratis y para todas las edades, en la sucursal McKinley Park de la Biblioteca Pública de Chicago.",
+  "Date coming soon": "Fecha muy pronto", "McKinley Park Library": "Biblioteca McKinley Park", "Free": "Gratis", "Past": "Pasado", "Next": "Próximo",
+  "This website is ready for you": "Este sitio web está listo para ti",
+  "This is a demo built for McKinley Park Music School. Once you say yes, it goes online at your own web address. Want something changed? We'll change it.": "Este es un demo hecho para McKinley Park Music School. En cuanto digas que sí, se publica en tu propia dirección web. ¿Quieres cambiar algo? Lo cambiamos.",
+  "Send your details": "Envía tu información", "Your teachers' names and photos, lesson prices and hours.": "Nombres y fotos de tus maestros, precios de las clases y horarios.",
+  "We finish it": "Lo terminamos", "We add your info and Instagram photos, make any tweaks and set up your domain.": "Agregamos tu información y fotos de Instagram, hacemos los cambios y configuramos tu dominio.",
+  "You're live": "Ya estás en línea", "In less than a week, parents can find you on Google and request lessons.": "En menos de una semana, los papás pueden encontrarte en Google y pedir clases.",
+  "Website": "Sitio web", "Website + student portal": "Sitio web + portal de alumnos", "/ month": "/ mes",
+  "Setup": "Diseño inicial",
+  "You already paid for a website once, so the new design is on us. We keep whatever you like from your old site and this one.": "Ya pagaste por un sitio web una vez, así que el nuevo diseño va por nuestra cuenta. Conservamos lo que te guste de tu sitio anterior y de este.",
+  "Hosting, your domain and security, and we keep your site up to date: holiday themes, new teachers, posts, reviews and anything new you launch.": "Hospedaje, tu dominio y seguridad, y mantenemos tu sitio al día: temas de temporada, nuevos maestros, publicaciones, reseñas y todo lo nuevo que lances.",
+  "Everything above, plus logins for teachers and families, homework, parent notes and make-up videos.": "Todo lo anterior, más accesos para maestros y familias, tareas, notas para los papás y videos de clases de reposición.",
+  "Questions?": "¿Preguntas?", "[Your phone or email]": "[Tu teléfono o correo]",
+  "Student name": "Nombre del alumno", "Send": "Enviar", "Add the student's name first.": "Primero agrega el nombre del alumno.",
+  "Your request is ready. Text it to (708) 821-9868.": "Tu solicitud está lista. Mándala por mensaje al (708) 821-9868.", "Copy request": "Copiar solicitud",
+  "Open in Maps": "Abrir en Mapas", "Reel": "Reel", "Watch on Instagram": "Ver en Instagram",
+  "Try a different look. Your logo stays the same.": "Prueba otro estilo. Tu logo se queda igual.", "Colors": "Colores", "Fonts": "Letras", "Clean white": "Blanco limpio", "Sunset": "Atardecer", "Park green": "Verde parque", "Poster": "Póster", "Bold": "Fuerte", "Modern": "Moderna", "Click here": "Haz clic aquí",
+  "Photo of Andy": "Foto de Andy", "Photo of Casey": "Foto de Casey", "Recital on stage": "Recital", "Student with guitar": "Alumno con guitarra", "Piano lesson": "Clase de piano", "Drum kit": "Batería", "Voice lesson": "Clase de canto", "The studio": "El estudio",
+  "Sun · 1–4 p.m.": "Dom · 1–4 p.m.", "Sun · 1–4:30 p.m.": "Dom · 1–4:30 p.m.", "Grand piano": "Piano de cola", "Violin and bow": "Violín y arco", "Snare drum": "Tambor"
+};
+const MONTH_ES = { Oct: "Oct", Nov: "Nov", Apr: "Abr", Jun: "Jun", Sep: "Sep" };
+let lang = "en", ti = 0;
+const t = s => lang === "es" ? (ES[s] || s) : s;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ARROW = '<span class="dot"><svg aria-hidden="true"><use href="#arrow"/></svg></span>';
+
+function photo(el, key, label, prefix) {
+  const src = PHOTOS[key];
+  el.classList.toggle("filled", !!src);
+  el.querySelector("img")?.remove();
+  if (src) { const img = document.createElement("img"); img.src = src; img.alt = t(label); el.prepend(img); }
+  el.querySelector("figcaption").textContent = (prefix ? t("From our Instagram") + ": " : "") + t(label);
+}
+function renderTeacher() {
+  const tc = TEACHERS[ti];
+  $("t-name").textContent = tc.name;
+  $("t-role").textContent = t(tc.role);
+  $("t-bio").textContent = t(tc.bio);
+  photo($("t-photo"), tc.id, tc.photo, true);
+  $("t-tabs").innerHTML = TEACHERS.map((x, i) => '<button type="button" data-ti="' + i + '" aria-pressed="' + (i === ti) + '">' + esc(x.name) + '</button>').join("");
+}
+function render() {
+  document.documentElement.lang = lang;
+  renderTeacher();
+  $("lesson-list").innerHTML = LESSONS.map(([n, d], i) => '<div class="lesson"><b><small>#0' + (i + 1) + '</small>' + esc(t(n)) + '</b><a class="pill small" href="#contact" data-inst="' + esc(n) + '">' + esc(t("Request")) + '</a><span>' + esc(t(d)) + '</span></div>').join("");
+  $("ig").innerHTML = IG.map((l, i) => '<figure data-ph="ig' + (i + 1) + '" data-label="' + esc(l) + '"><figcaption></figcaption></figure>').join("");
+  document.querySelectorAll("#ig figure").forEach(f => photo(f, f.dataset.ph, f.dataset.label, false));
+  const mon = m => lang === "es" ? MONTH_ES[m] : m;
+  $("dates").innerHTML = '<div class="date up"><div class="day"><b>?</b><small>' + esc(t("Next")) + '</small></div><p class="where">' + esc(t("Date coming soon")) + '<em>' + esc(t("McKinley Park Library")) + '</em></p><span class="tag">' + esc(t("Free")) + '</span></div>' +
+    RECITALS.slice().reverse().map(r => '<div class="date"><div class="day"><b>' + r.d + '</b><small>' + mon(r.m) + ' ' + r.y + '</small></div><p class="where">' + esc(t("McKinley Park Library")) + '<em>' + esc(t(r.time)) + '</em></p><span class="tag">' + esc(t("Past")) + '</span></div>').join("");
+  const cur = $("r-inst").value;
+  $("r-inst").innerHTML = LESSONS.map(([n]) => '<option value="' + esc(n) + '">' + esc(t(n)) + '</option>').join("");
+  if (cur) $("r-inst").value = cur;
+}
+
+/* static text translation */
+const nodes = [];
+(function collect() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode(n) {
+    const p = n.parentElement;
+    if (!p || p.closest("script, style, svg, #lang-btn, #t-tabs, #lesson-list, #ig, #dates, #r-inst, #result-text, #t-name, #t-role, #t-bio, #t-photo")) return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+  }});
+  while (w.nextNode()) nodes.push({ n: w.currentNode, en: w.currentNode.nodeValue });
+})();
+const alts = [...document.querySelectorAll("img[alt]")].filter(i => i.alt).map(i => ({ i, en: i.alt }));
+function setLang(l) {
+  lang = l;
+  nodes.forEach(o => { const k = o.en.replace(/\s+/g, " ").trim(); o.n.nodeValue = l === "es" && ES[k] ? o.en.match(/^\s*/)[0] + ES[k] + o.en.match(/\s*$/)[0] : o.en; });
+  alts.forEach(o => o.i.alt = t(o.en));
+  document.querySelectorAll("[placeholder]").forEach(el => { if (!el.dataset.en) el.dataset.en = el.placeholder; el.placeholder = t(el.dataset.en); });
+  const b = $("lang-btn"); b.textContent = l === "en" ? "ES" : "EN"; b.setAttribute("aria-label", l === "en" ? "Ver en español" : "View in English");
+  $("result").hidden = true;
+  try { localStorage.setItem("mpms-lang", l); } catch (e) {}
+  render();
+  if (!CAN_EMBED) renderReels();
+}
+$("lang-btn").addEventListener("click", () => setLang(lang === "en" ? "es" : "en"));
+
+/* teacher slider */
+$("t-prev").addEventListener("click", () => { ti = (ti - 1 + TEACHERS.length) % TEACHERS.length; renderTeacher(); });
+$("t-next").addEventListener("click", () => { ti = (ti + 1) % TEACHERS.length; renderTeacher(); });
+$("t-tabs").addEventListener("click", e => { const b = e.target.closest("[data-ti]"); if (b) { ti = +b.dataset.ti; renderTeacher(); } });
+
+/* lesson request */
+$("lesson-list").addEventListener("click", e => { const a = e.target.closest("[data-inst]"); if (a) $("r-inst").value = a.dataset.inst; });
+$("req").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("r-name").value.trim();
+  $("r-err").hidden = !!name;
+  if (!name) { $("r-name").focus(); return; }
+  const es = lang === "es", inst = $("r-inst").value;
+  $("result-text").textContent = (es ? "¡Hola! Quiero pedir una clase de " : "Hi! I'd like to request a ") + t(inst).toLowerCase() + (es ? "" : " lesson") + ".\n" + (es ? "Alumno: " : "Student: ") + name;
+  $("result").hidden = false;
+});
+function toast(m) { const el = $("toast"); el.textContent = m; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2000); }
+$("copy-req").addEventListener("click", () => {
+  try { navigator.clipboard.writeText($("result-text").textContent).then(() => toast(lang === "es" ? "Copiado" : "Copied")).catch(() => toast(lang === "es" ? "Selecciona el texto y cópialo" : "Select the text and copy it")); } catch (e) { toast("Select the text and copy it"); }
+});
+
+/* DEMO ONLY: customizer */
+const root = document.documentElement, panel = $("custom-panel"), fab = $("custom-fab");
+const defaults = { palette: "park", font: "modern" };
+function setLook(kind, val) {
+  val === defaults[kind] ? root.removeAttribute("data-" + kind) : root.setAttribute("data-" + kind, val);
+  document.querySelectorAll("[data-" + kind + "-opt]").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-" + kind + "-opt") === val)));
+}
+document.querySelectorAll("[data-palette-opt]").forEach(b => b.addEventListener("click", () => setLook("palette", b.getAttribute("data-palette-opt"))));
+document.querySelectorAll("[data-font-opt]").forEach(b => b.addEventListener("click", () => setLook("font", b.getAttribute("data-font-opt"))));
+function show(o) { panel.hidden = !o; fab.setAttribute("aria-expanded", String(o)); }
+fab.addEventListener("click", () => show(panel.hidden));
+document.querySelectorAll("[data-open-custom]").forEach(b => b.addEventListener("click", () => show(true)));
+$("custom-close").addEventListener("click", () => show(false));
+$("custom-go").addEventListener("click", () => show(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape") show(false); });
+
+/* Instagram's player only loads on the real site; anywhere else (like a preview) show cards that open the reel. */
+const CAN_EMBED = /(^|\.)nekolaunch\.com$|github\.io$|mckinleyparkmusic/i.test(location.hostname);
+function renderReels() {
+  $("ig-reels").innerHTML = CAN_EMBED
+    ? IG_POSTS.map((u, i) => '<iframe class="reel-embed" src="' + esc(u.split("?")[0].replace(/\/?$/, "/") + "embed/") + '" title="McKinley Park Music School reel ' + (i + 1) + ' on Instagram" loading="lazy" allowtransparency="true" allowfullscreen scrolling="no"></iframe>').join("")
+    : IG_POSTS.map((u, i) => '<a class="reel" href="' + esc(u) + '" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><b>' + esc(t("Reel")) + ' ' + (i + 1) + '</b><small>' + esc(t("Watch on Instagram")) + '</small></a>').join("");
+}
+renderReels();
+render();
+try { if (localStorage.getItem("mpms-lang") === "es") setLang("es"); } catch (e) {}
+}
+</script>
+</body>
+</html>
